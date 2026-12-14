@@ -1,0 +1,914 @@
+{
+  "common": {
+    "appName": "Parriose Connect",
+    "loading": "Chargement...",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "create": "Créer",
+    "update": "Mettre à jour",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "add": "Ajouter",
+    "close": "Fermer",
+    "search": "Rechercher...",
+    "actions": "Actions",
+    "status": "Statut",
+    "yes": "Oui",
+    "no": "Non",
+    "all": "Tous",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "refresh": "Actualiser",
+    "details": "Détails",
+    "view": "Voir",
+    "description": "Description",
+    "name": "Nom",
+    "date": "Date",
+    "none": "Aucun",
+    "noData": "Aucune donnée",
+    "total": "Total : {{count}}",
+    "totalItems": "Total : {{count}} éléments",
+    "confirmDeleteTitle": "Confirmer la suppression",
+    "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet élément ?",
+    "deleteOk": "Supprimer",
+    "deleted": "Supprimé avec succès",
+    "created": "Créé avec succès",
+    "updated": "Mis à jour avec succès",
+    "error": "Une erreur est survenue",
+    "errorWithMessage": "Erreur : {{message}}",
+    "loadError": "Erreur lors du chargement des données",
+    "required": "Ce champ est obligatoire",
+    "invalidEmail": "Adresse e-mail invalide",
+    "language": "Langue",
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "comingSoon": "Page {{name}} (bientôt disponible)",
+    "notSet": "Non défini",
+    "from": "Du",
+    "to": "Au",
+    "export": "Exporter",
+    "filter": "Filtrer",
+    "reset": "Réinitialiser",
+    "code": "Code",
+    "image": "Photo",
+    "type": "Type",
+    "select": "Sélectionner"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "users": "Utilisateurs",
+    "roles": "Rôles",
+    "units": "Unités ecclésiales",
+    "activities": "Activités",
+    "readings": "Lectures du jour",
+    "celebrations": "Messes",
+    "confessions": "Confessions",
+    "holyPlaces": "Lieux saints",
+    "sacredObjects": "Objets sacrés",
+    "announcements": "Annonces",
+    "subscriptions": "Abonnements",
+    "qrCodes": "QR codes",
+    "languages": "Langues",
+    "settings": "Paramètres",
+    "events": "Événements",
+    "ministries": "Ministères",
+    "donations": "Dons",
+    "logout": "Déconnexion"
+  },
+  "header": {
+    "search": "Rechercher...",
+    "admin": "Administrateur",
+    "language": "Langue de l'interface",
+    "notifications": "Notifications"
+  },
+  "login": {
+    "churchAlt": "Église",
+    "welcomeTitle": "Bienvenue dans votre espace administrateur",
+    "welcomeText": "Gérez votre paroisse de manière simple et efficace. Restez connecté avec votre communauté.",
+    "feature1Title": "Gestion des membres",
+    "feature1Text": "Suivez et gérez tous vos fidèles",
+    "feature2Title": "Organisation des événements",
+    "feature2Text": "Planifiez messes et activités paroissiales",
+    "feature3Title": "Suivi des dons",
+    "feature3Text": "Gérez les offrandes et contributions",
+    "title": "Connexion",
+    "subtitle": "Accédez à votre tableau de bord",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "rememberMe": "Se souvenir de moi",
+    "forgotPassword": "Mot de passe oublié ?",
+    "submitting": "Connexion en cours...",
+    "submit": "Se connecter",
+    "noAccount": "Vous n'avez pas de compte ?",
+    "contactAdmin": "Contactez l'administrateur",
+    "copyright": "© 2026 Parriose Connect. Tous droits réservés.",
+    "errors": {
+      "accessDenied": "Accès refusé. Vous n'avez pas les permissions nécessaires pour accéder au tableau de bord administrateur.",
+      "roleConfig": "Erreur de configuration des rôles.",
+      "invalidCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
+      "userNotFound": "Utilisateur non trouvé.",
+      "generic": "Erreur de connexion. Veuillez réessayer."
+    }
+  },
+  "dashboard": {
+    "todayTitle": "Vue d'aujourd'hui",
+    "todaySubtitle": "Résumé des activités paroissiales",
+    "totalUsers": "Total des utilisateurs",
+    "newThisMonth": "{{count}} nouveaux ce mois",
+    "scheduledMasses": "Messes programmées",
+    "thisWeek": "{{count}} cette semaine",
+    "activities": "Activités",
+    "activeAnnouncements": "Annonces actives",
+    "userGrowth": "Croissance des utilisateurs",
+    "userGrowthSubtitle": "Nouveaux utilisateurs par mois",
+    "newUsers": "Nouveaux utilisateurs",
+    "generalStats": "Statistiques générales",
+    "generalStatsSubtitle": "Vue d'ensemble du système",
+    "units": "Unités ecclésiales",
+    "confessions": "Confessions",
+    "holyPlaces": "Lieux saints",
+    "sacredObjects": "Objets sacrés",
+    "recentActivity": "Activité récente (30 derniers jours)",
+    "monthActivity": "Activité ce mois-ci",
+    "monthRange": "Du {{from}} au {{to}}",
+    "massesCreated": "Messes créées",
+    "activitiesCreated": "Activités créées",
+    "announcementsPublished": "Annonces publiées",
+    "topParishes": "Paroisses les plus actives",
+    "topParishesSubtitle": "Top 5 des paroisses",
+    "subscribers": "{{count}} abonnés",
+    "masses": "{{count}} messes",
+    "activitiesCount": "{{count}} activités",
+    "noParish": "Aucune paroisse active pour le moment"
+  },
+  "users": {
+    "title": "Gestion des utilisateurs",
+    "subtitle": "Gérez les utilisateurs du système",
+    "new": "Nouvel utilisateur",
+    "edit": "Modifier l'utilisateur",
+    "searchPlaceholder": "Rechercher par nom ou nom d'utilisateur...",
+    "total": "Total : {{count}} utilisateurs",
+    "updated": "Utilisateur modifié avec succès",
+    "created": "Utilisateur créé avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer l'utilisateur « {{name}} » ?",
+    "deleted": "Utilisateur supprimé avec succès",
+    "deleteError": "Impossible de supprimer cet utilisateur",
+    "cols": {
+      "user": "Utilisateur",
+      "fullName": "Nom complet",
+      "email": "E-mail",
+      "contact": "Contact",
+      "roles": "Rôles",
+      "createdAt": "Date de création"
+    },
+    "noRole": "Aucun rôle",
+    "fields": {
+      "username": "Nom d'utilisateur",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "email": "E-mail",
+      "lastName": "Nom",
+      "firstName": "Prénom",
+      "contact": "Contact",
+      "address": "Adresse",
+      "roles": "Rôles"
+    },
+    "rules": {
+      "username": "Veuillez saisir le nom d'utilisateur",
+      "password": "Veuillez saisir le mot de passe",
+      "email": "E-mail invalide",
+      "roles": "Veuillez sélectionner au moins un rôle"
+    },
+    "emailPlaceholder": "nom@exemple.com",
+    "rolesPlaceholder": "Sélectionner les rôles"
+  },
+  "roles": {
+    "title": "Gestion des rôles",
+    "subtitle": "Gérez les rôles et permissions du système",
+    "new": "Nouveau rôle",
+    "edit": "Modifier le rôle",
+    "updated": "Rôle modifié avec succès",
+    "created": "Rôle créé avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer le rôle « {{name}} » ?",
+    "deleted": "Rôle supprimé avec succès",
+    "deleteError": "Impossible de supprimer ce rôle",
+    "permissions": "{{count}} permissions",
+    "createdOn": "Créé le {{date}}",
+    "empty": "Aucun rôle trouvé",
+    "name": "Nom du rôle",
+    "nameRule": "Veuillez saisir le nom du rôle",
+    "descriptionPlaceholder": "Description du rôle..."
+  },
+  "upload": {
+    "label": "Photo",
+    "dragText": "Cliquez ou glissez-déposez une photo ici",
+    "hint": "JPEG, PNG ou WebP — 5 Mo maximum",
+    "uploading": "Envoi en cours...",
+    "replace": "Remplacer",
+    "remove": "Retirer",
+    "success": "Photo envoyée",
+    "failed": "Échec de l'envoi de la photo",
+    "invalidType": "Format non pris en charge. Utilisez JPEG, PNG ou WebP.",
+    "tooLarge": "La photo dépasse {{max}} Mo.",
+    "previewAlt": "Aperçu de la photo",
+    "noPhoto": "Aucune photo"
+  },
+  "units": {
+    "title": "Gestion des unités ecclésiales",
+    "subtitle": "Gérez les diocèses, paroisses et chapelles",
+    "new": "Nouvelle unité",
+    "newFull": "Nouvelle unité ecclésiale",
+    "edit": "Modifier l'unité ecclésiale",
+    "types": {
+      "1": "Diocèse",
+      "2": "Paroisse",
+      "3": "Chapelle",
+      "4": "Autre"
+    },
+    "updated": "Unité ecclésiale modifiée avec succès",
+    "created": "Unité ecclésiale créée avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer « {{name}} » ?",
+    "deleted": "Unité ecclésiale supprimée avec succès",
+    "deleteError": "Impossible de supprimer cette unité",
+    "cols": {
+      "name": "Nom",
+      "type": "Type",
+      "address": "Adresse",
+      "canonicalStatus": "Statut canonique",
+      "location": "Localisation",
+      "createdAt": "Date de création"
+    },
+    "stats": {
+      "total": "Total des unités",
+      "dioceses": "Diocèses",
+      "parishes": "Paroisses"
+    },
+    "typeFilter": "Type d'unité",
+    "total": "Total : {{count}} unités",
+    "fields": {
+      "name": "Nom",
+      "title": "Titre",
+      "description": "Description",
+      "type": "Type d'unité",
+      "canonicalStatus": "Statut canonique",
+      "address": "Adresse",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "altitude": "Altitude (m)",
+      "faithful": "Fidèles",
+      "foundedOn": "Date de création de l'unité",
+      "parent": "Unité parente",
+      "activities": "Activités",
+      "photo": "Photo"
+    },
+    "rules": {
+      "name": "Veuillez saisir le nom",
+      "latitude": "Latitude invalide",
+      "longitude": "Longitude invalide"
+    },
+    "placeholders": {
+      "name": "Diocèse de Douala",
+      "title": "Diocèse",
+      "description": "Description de l'unité...",
+      "type": "Sélectionner le type",
+      "canonicalStatus": "Paroisse établie",
+      "address": "123 rue de l'Église, Douala, Cameroun",
+      "faithful": "5000 paroissiens enregistrés",
+      "parent": "Sélectionner l'unité parente",
+      "activities": "Messe quotidienne, catéchisme, pastorale des jeunes"
+    }
+  },
+  "activities": {
+    "title": "Gestion des activités",
+    "subtitle": "Gérez les activités paroissiales",
+    "frequencies": {
+      "once": "Une fois",
+      "daily": "Quotidienne",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuelle",
+      "yearly": "Annuelle"
+    },
+    "statuses": {
+      "0": "Planifiée",
+      "1": "En cours",
+      "2": "Terminée"
+    },
+    "updated": "Activité modifiée avec succès",
+    "created": "Activité créée avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer « {{name}} » ?",
+    "deleted": "Activité supprimée avec succès",
+    "deleteError": "Impossible de supprimer cette activité",
+    "typeUpdated": "Type d'activité modifié avec succès",
+    "typeCreated": "Type d'activité créé avec succès",
+    "typeDeleted": "Type supprimé avec succès",
+    "typeDeleteError": "Impossible de supprimer ce type",
+    "cols": {
+      "name": "Nom",
+      "type": "Type",
+      "frequency": "Fréquence",
+      "status": "Statut",
+      "place": "Lieu",
+      "unit": "Unité ecclésiale",
+      "date": "Date",
+      "description": "Description",
+      "createdAt": "Date de création"
+    },
+    "stats": {
+      "total": "Total",
+      "upcoming": "À venir",
+      "past": "Passées",
+      "ongoing": "En cours"
+    },
+    "tabs": {
+      "activities": "Activités",
+      "types": "Types d'activités"
+    },
+    "filters": {
+      "type": "Type",
+      "unit": "Unité",
+      "status": "Statut"
+    },
+    "new": "Nouvelle activité",
+    "edit": "Modifier l'activité",
+    "newType": "Nouveau type",
+    "newTypeFull": "Nouveau type d'activité",
+    "editType": "Modifier le type d'activité",
+    "total": "Total : {{count}} activités",
+    "totalTypes": "Total : {{count}} types",
+    "fields": {
+      "photo": "Photo",
+      "name": "Nom",
+      "date": "Date de l'activité",
+      "description": "Description",
+      "frequency": "Fréquence",
+      "start": "Date de début",
+      "end": "Date de fin",
+      "status": "Statut",
+      "place": "Lieu",
+      "unit": "Unité ecclésiale",
+      "type": "Type d'activité"
+    },
+    "rules": {
+      "name": "Veuillez saisir le nom",
+      "unit": "Veuillez sélectionner l'unité"
+    },
+    "placeholders": {
+      "name": "Catéchisme",
+      "description": "Description de l'activité...",
+      "select": "Sélectionner",
+      "place": "Salle paroissiale",
+      "typeDescription": "Description du type..."
+    }
+  },
+  "celebrations": {
+    "title": "Gestion des célébrations",
+    "subtitle": "Gérez les messes et intentions",
+    "types": {
+      "regular": "Régulière",
+      "special": "Spéciale",
+      "feast": "Fête",
+      "wedding": "Mariage",
+      "funeral": "Funérailles",
+      "baptism": "Baptême"
+    },
+    "frequencies": {
+      "daily": "Quotidienne",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuelle",
+      "yearly": "Annuelle",
+      "once": "Une fois"
+    },
+    "updated": "Célébration modifiée avec succès",
+    "created": "Célébration créée avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer « {{name}} » ?",
+    "deleted": "Célébration supprimée avec succès",
+    "deleteError": "Impossible de supprimer cette célébration",
+    "intentionUpdated": "Intention de messe modifiée avec succès",
+    "intentionCreated": "Intention de messe créée avec succès",
+    "intentionDeleteConfirm": "Êtes-vous sûr de vouloir supprimer cette intention de messe ?",
+    "intentionDeleted": "Intention supprimée avec succès",
+    "intentionDeleteError": "Impossible de supprimer cette intention",
+    "cols": {
+      "name": "Nom",
+      "type": "Type",
+      "frequency": "Fréquence",
+      "time": "Horaire",
+      "unit": "Unité ecclésiale",
+      "intentions": "Intentions",
+      "intention": "Intention",
+      "requester": "Demandeur",
+      "celebration": "Célébration",
+      "payment": "Paiement",
+      "amount": "Montant versé",
+      "paymentDate": "Date de versement",
+      "createdBy": "Créé par"
+    },
+    "celebrationKinds": {
+      "PROCHAINE": "Prochaine messe",
+      "DOMINICALE": "Messe dominicale",
+      "NEUVAINE": "Neuvaine"
+    },
+    "paymentStatus": {
+      "PAYE": "Payé",
+      "EN_ATTENTE": "En attente",
+      "NON_PAYE": "Non payé"
+    },
+    "stats": {
+      "total": "Total",
+      "upcoming": "À venir",
+      "past": "Passées",
+      "intentions": "Intentions"
+    },
+    "tabs": {
+      "celebrations": "Célébrations",
+      "intentions": "Intentions de messe"
+    },
+    "filters": {
+      "type": "Type",
+      "unit": "Unité ecclésiale"
+    },
+    "new": "Nouvelle célébration",
+    "edit": "Modifier la célébration",
+    "newIntention": "Nouvelle intention",
+    "newIntentionFull": "Nouvelle intention de messe",
+    "editIntention": "Modifier l'intention",
+    "total": "Total : {{count}} célébrations",
+    "totalIntentions": "Total : {{count}} intentions",
+    "fields": {
+      "name": "Nom",
+      "time": "Horaire",
+      "type": "Type",
+      "frequency": "Fréquence",
+      "unit": "Unité ecclésiale",
+      "celebration": "Célébration",
+      "intention": "Intention",
+      "amount": "Montant versé (FCFA)",
+      "paymentDate": "Date de versement"
+    },
+    "rules": {
+      "name": "Veuillez saisir le nom",
+      "unit": "Veuillez sélectionner l'unité ecclésiale",
+      "celebration": "Veuillez sélectionner la célébration",
+      "intention": "Veuillez saisir l'intention"
+    },
+    "placeholders": {
+      "name": "Messe du dimanche",
+      "type": "Sélectionner le type",
+      "frequency": "Sélectionner la fréquence",
+      "unit": "Sélectionner l'unité",
+      "celebration": "Sélectionner la célébration",
+      "intention": "Pour le repos de l'âme de..."
+    },
+    "currency": "{{amount}} FCFA"
+  },
+  "confessions": {
+    "title": "Horaires de confession",
+    "subtitle": "Gérez les horaires de réconciliation",
+    "new": "Nouvel horaire",
+    "newFull": "Nouvel horaire de confession",
+    "edit": "Modifier l'horaire",
+    "frequencies": {
+      "daily": "Quotidienne",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuelle",
+      "on_demand": "Sur rendez-vous"
+    },
+    "updated": "Horaire de confession modifié avec succès",
+    "created": "Horaire de confession créé avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet horaire de confession ?",
+    "deleted": "Horaire supprimé avec succès",
+    "deleteError": "Impossible de supprimer cet horaire",
+    "cols": {
+      "place": "Lieu",
+      "start": "Début",
+      "end": "Fin",
+      "frequency": "Fréquence",
+      "unit": "Unité ecclésiale",
+      "createdAt": "Date de création"
+    },
+    "stats": {
+      "total": "Total des horaires",
+      "daily": "Quotidiennes",
+      "weekly": "Hebdomadaires",
+      "onDemand": "Sur rendez-vous"
+    },
+    "searchPlaceholder": "Rechercher un lieu...",
+    "filters": {
+      "frequency": "Fréquence",
+      "unit": "Unité ecclésiale"
+    },
+    "total": "Total : {{count}} horaires",
+    "fields": {
+      "place": "Lieu",
+      "start": "Heure de début",
+      "end": "Heure de fin",
+      "frequency": "Fréquence",
+      "unit": "Unité ecclésiale"
+    },
+    "placeholders": {
+      "place": "Confessionnal principal",
+      "frequency": "Sélectionner la fréquence",
+      "unit": "Sélectionner l'unité"
+    }
+  },
+  "holyPlaces": {
+    "title": "Lieux saints",
+    "subtitle": "Gérez les sanctuaires, chapelles et lieux de pèlerinage",
+    "new": "Nouveau lieu saint",
+    "edit": "Modifier le lieu saint",
+    "updated": "Lieu saint modifié avec succès",
+    "created": "Lieu saint créé avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer « {{name}} » ?",
+    "deleted": "Lieu saint supprimé avec succès",
+    "deleteError": "Impossible de supprimer ce lieu",
+    "cols": {
+      "photo": "Photo",
+      "name": "Nom",
+      "address": "Adresse",
+      "coordinates": "Coordonnées GPS",
+      "unit": "Unité ecclésiale",
+      "createdAt": "Date de création"
+    },
+    "lat": "Lat : {{value}}",
+    "long": "Long : {{value}}",
+    "viewOnMap": "Voir sur la carte",
+    "photoAlt": "Lieu saint",
+    "stats": {
+      "total": "Total des lieux",
+      "withPhotos": "Avec photos",
+      "withCoordinates": "Avec coordonnées GPS"
+    },
+    "searchPlaceholder": "Rechercher un lieu...",
+    "unitFilter": "Unité ecclésiale",
+    "total": "Total : {{count}} lieux",
+    "fields": {
+      "name": "Nom",
+      "address": "Adresse",
+      "photoUrl": "URL de la photo",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "unit": "Unité ecclésiale"
+    },
+    "rules": {
+      "name": "Veuillez saisir le nom du lieu",
+      "latitude": "Entre -90 et 90",
+      "longitude": "Entre -180 et 180"
+    },
+    "placeholders": {
+      "name": "Sanctuaire Notre-Dame de Lourdes",
+      "address": "456 rue du Pèlerinage, Yaoundé, Cameroun",
+      "unit": "Sélectionner l'unité"
+    }
+  },
+  "sacredObjects": {
+    "title": "Objets sacrés",
+    "subtitle": "Gérez l'inventaire des vases liturgiques, vêtements et objets sacrés",
+    "new": "Nouvel objet sacré",
+    "edit": "Modifier l'objet sacré",
+    "updated": "Objet sacré modifié avec succès",
+    "created": "Objet sacré créé avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer « {{name}} » ?",
+    "deleted": "Objet sacré supprimé avec succès",
+    "deleteError": "Impossible de supprimer cet objet",
+    "photoAlt": "Objet sacré",
+    "cols": {
+      "photo": "Photo",
+      "name": "Nom",
+      "description": "Description",
+      "unit": "Unité ecclésiale",
+      "createdAt": "Date de création"
+    },
+    "stats": {
+      "total": "Total des objets",
+      "units": "Unités avec inventaire"
+    },
+    "searchPlaceholder": "Rechercher un objet...",
+    "unitFilter": "Unité ecclésiale",
+    "total": "Total : {{count}} objets",
+    "fields": {
+      "name": "Nom",
+      "description": "Description",
+      "photoUrl": "URL de la photo",
+      "unit": "Unité ecclésiale"
+    },
+    "rules": {
+      "name": "Veuillez saisir le nom de l'objet"
+    },
+    "placeholders": {
+      "name": "Ostensoir de saint Pierre",
+      "description": "Un magnifique ostensoir doré utilisé pour l'adoration eucharistique, datant de 1850",
+      "unit": "Sélectionner l'unité"
+    }
+  },
+  "announcements": {
+    "title": "Gestion des annonces",
+    "subtitle": "Gérez les annonces paroissiales",
+    "updated": "Annonce modifiée avec succès",
+    "created": "Annonce créée avec succès",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer « {{name}} » ?",
+    "deleted": "Annonce supprimée avec succès",
+    "deleteError": "Impossible de supprimer cette annonce",
+    "typeUpdated": "Type d'annonce modifié avec succès",
+    "typeCreated": "Type d'annonce créé avec succès",
+    "typeDeleted": "Type supprimé avec succès",
+    "typeDeleteError": "Impossible de supprimer ce type",
+    "expired": "Expirée",
+    "activeBadge": "Active",
+    "noExpiration": "Aucune",
+    "cols": {
+      "title": "Titre",
+      "content": "Contenu",
+      "type": "Type",
+      "unit": "Unité ecclésiale",
+      "publication": "Publication",
+      "expiration": "Expiration",
+      "status": "Statut",
+      "name": "Nom",
+      "description": "Description"
+    },
+    "stats": {
+      "total": "Total",
+      "active": "Actives",
+      "expired": "Expirées",
+      "types": "Types"
+    },
+    "tabs": {
+      "announcements": "Annonces",
+      "types": "Types d'annonces"
+    },
+    "filters": {
+      "type": "Type",
+      "unit": "Unité",
+      "all": "Toutes",
+      "activeOnly": "Actives seulement"
+    },
+    "new": "Nouvelle annonce",
+    "edit": "Modifier l'annonce",
+    "newType": "Nouveau type",
+    "newTypeFull": "Nouveau type d'annonce",
+    "editType": "Modifier le type d'annonce",
+    "total": "Total : {{count}} annonces",
+    "totalTypes": "Total : {{count}} types",
+    "fields": {
+      "photo": "Photo",
+      "title": "Titre",
+      "content": "Contenu",
+      "type": "Type d'annonce",
+      "unit": "Unité ecclésiale",
+      "publication": "Date de publication",
+      "expiration": "Date d'expiration",
+      "name": "Nom",
+      "description": "Description"
+    },
+    "rules": {
+      "title": "Veuillez saisir le titre",
+      "name": "Veuillez saisir le nom"
+    },
+    "placeholders": {
+      "title": "Fête paroissiale ce dimanche",
+      "content": "Rejoignez-nous pour notre fête paroissiale annuelle...",
+      "select": "Sélectionner",
+      "typeName": "Événement",
+      "typeDescription": "Annonces liées aux événements paroissiaux..."
+    }
+  },
+  "languages": {
+    "title": "Langues",
+    "subtitle": "Gérez les langues disponibles pour l'internationalisation de l'application",
+    "new": "Nouvelle langue",
+    "edit": "Modifier la langue",
+    "updated": "Langue modifiée avec succès",
+    "created": "Langue créée avec succès",
+    "cannotDeleteDefault": "Impossible de supprimer la langue par défaut",
+    "deleteConfirm": "Êtes-vous sûr de vouloir supprimer « {{name}} » ({{code}}) ?",
+    "deleted": "Langue supprimée avec succès",
+    "deleteError": "Impossible de supprimer cette langue",
+    "cannotDefaultInactive": "Impossible de définir une langue inactive comme langue par défaut",
+    "nowDefault": "{{name}} est maintenant la langue par défaut",
+    "cannotDeactivateDefault": "Impossible de désactiver la langue par défaut",
+    "deactivated": "{{name}} a été désactivée",
+    "activated": "{{name}} a été activée",
+    "setDefault": "Définir par défaut",
+    "deactivate": "Désactiver",
+    "activate": "Activer",
+    "cols": {
+      "code": "Code",
+      "name": "Nom",
+      "default": "Par défaut",
+      "status": "Statut",
+      "createdAt": "Date de création"
+    },
+    "defaultTag": "Par défaut",
+    "active": "Active",
+    "inactive": "Inactive",
+    "fields": {
+      "code": "Code ISO 639-1",
+      "name": "Nom",
+      "isDefault": "Définir comme langue par défaut",
+      "isActive": "Langue active"
+    },
+    "rules": {
+      "code": "Veuillez saisir le code de la langue",
+      "codeLength": "Le code doit contenir entre 2 et 5 caractères",
+      "codeFormat": "Format invalide (ex. : en, fr, pt-BR)",
+      "name": "Veuillez saisir le nom de la langue"
+    },
+    "tooltips": {
+      "code": "Codes ISO 639-1 (2 lettres) ou codes étendus pour les variantes régionales (ex. : en-US, pt-BR)",
+      "name": "Utilisez le nom natif de la langue (ex. : Français, Español, Deutsch)"
+    },
+    "placeholders": {
+      "code": "en, fr, es",
+      "name": "Français"
+    }
+  },
+  "subscriptions": {
+    "title": "Abonnements et paiements",
+    "subtitle": "Abonnements payants aux paroisses (MTN Mobile Money / Orange Money). Les communiqués sont réservés aux abonnés actifs.",
+    "subStatus": {
+      "ACTIF": "Actif",
+      "EXPIRE": "Expiré",
+      "GRATUIT": "Gratuit (suivi)",
+      "ANNULE": "Annulé"
+    },
+    "payStatus": {
+      "REUSSI": "Réussi",
+      "EN_ATTENTE": "En attente",
+      "ECHOUE": "Échoué"
+    },
+    "stats": {
+      "active": "Abonnés actifs",
+      "expired": "Abonnements expirés",
+      "free": "Suivis gratuits"
+    },
+    "tabs": {
+      "subscribers": "Abonnés",
+      "plans": "Formules",
+      "payments": "Paiements"
+    },
+    "subscribers": {
+      "subscriber": "Abonné",
+      "parish": "Paroisse",
+      "plan": "Formule",
+      "status": "Statut",
+      "start": "Début",
+      "end": "Fin",
+      "left": "Reste",
+      "daysLeft": "{{count}} j",
+      "allParishes": "Toutes les paroisses",
+      "allStatuses": "Tous les statuts"
+    },
+    "plans": {
+      "saved": "Formule enregistrée",
+      "plan": "Formule",
+      "price": "Prix",
+      "duration": "Durée",
+      "days": "{{count}} jours",
+      "description": "Description",
+      "active": "Active",
+      "new": "Nouvelle formule",
+      "edit": "Modifier « {{name}} »",
+      "code": "Code",
+      "label": "Libellé",
+      "priceField": "Prix (FCFA)",
+      "durationField": "Durée (jours)",
+      "order": "Ordre"
+    },
+    "payments": {
+      "date": "Date",
+      "object": "Objet",
+      "subscription": "Abonnement",
+      "intention": "Intention",
+      "payer": "Payeur",
+      "parish": "Paroisse",
+      "operator": "Opérateur",
+      "amount": "Montant",
+      "status": "Statut",
+      "operatorRef": "Réf. opérateur",
+      "simulationTitle": "Mode simulation actif",
+      "simulationText": "Aucun argent n'est encaissé (PAYMENT_MODE=simulation). Renseignez les clés MTN MoMo / Orange Money et passez PAYMENT_MODE=live en production.",
+      "totalCollected": "Total encaissé",
+      "pending": "Paiements en attente"
+    },
+    "currency": "{{amount}} FCFA",
+    "currencySuffix": "FCFA"
+  },
+  "qr": {
+    "title": "QR codes",
+    "subtitle": "Générez des QR codes à imprimer (affiches, bulletins). Ils ouvrent directement le bon écran de l'application.",
+    "kinds": {
+      "abonnement": "Abonnement",
+      "evenement": "Événement",
+      "intention": "Intention de messe"
+    },
+    "help": {
+      "abonnement": "Le fidèle scanne et arrive directement sur l'abonnement à la paroisse.",
+      "evenement": "Ouvre la fiche de l'événement dans l'application.",
+      "intention": "Ouvre le formulaire d'intention, prérempli avec la paroisse (et la messe choisie)."
+    },
+    "captionSubscribe": "Abonnez-vous à {{name}}",
+    "theParish": "la paroisse",
+    "captionIntention": "Offrir une intention de messe — {{name}}",
+    "allowPopups": "Autorisez les fenêtres pop-up pour imprimer",
+    "printScan": "Scannez avec l'application Paroisse Connect",
+    "parish": "Paroisse",
+    "chooseParish": "Choisir une paroisse",
+    "event": "Événement",
+    "chooseEvent": "Choisir un événement",
+    "mass": "Messe (facultatif)",
+    "anyMass": "N'importe quelle messe",
+    "print": "Imprimer",
+    "empty": "Choisissez une paroisse pour générer le QR code",
+    "qrAlt": "QR code"
+  },
+  "readings": {
+    "title": "Lectures du jour",
+    "subtitle": "Textes liturgiques (zone {{zone}}) mis en cache sur le serveur, en français et en anglais. Les {{days}} prochains jours sont téléchargés automatiquement chaque nuit.",
+    "langs": {
+      "fr": "Français",
+      "en": "Anglais"
+    },
+    "langShort": {
+      "fr": "FR",
+      "en": "EN"
+    },
+    "englishNoteTitle": "À propos des textes anglais",
+    "englishNote": "Les textes anglais proviennent de la World English Bible (WEBBE, domaine public), en suivant les références du lectionnaire français (AELF). Il ne s'agit pas du lectionnaire anglais approuvé.",
+    "prefetchingTitle": "Téléchargement en cours…",
+    "prefetchingText": "Le français (AELF) prend environ 30 s par mois ; l'anglais peut prendre plusieurs minutes. Vous pouvez continuer à utiliser l'administration, la page se met à jour automatiquement.",
+    "missingWarning": "{{lang}} : {{count}} jour(s) manquant(s) dans les {{days}} prochains jours",
+    "missingHint": "Lancez un téléchargement pour compléter le cache.",
+    "card": {
+      "source": "Source",
+      "nextDays": "{{days}} prochains jours",
+      "totalCached": "Jours en cache (total)",
+      "incomplete": "Jours incomplets",
+      "coverage": "Couverture",
+      "lastFetch": "Dernière mise à jour",
+      "notAvailable": "Statut indisponible pour cette langue"
+    },
+    "month": {
+      "cachedCount": "{{cached}} / {{total}} jours en cache",
+      "languagesToFetch": "Langues à télécharger",
+      "download": "Télécharger le mois",
+      "redownload": "Tout re-télécharger",
+      "empty": "Aucune lecture en cache pour ce mois — cliquez sur « Télécharger le mois »."
+    },
+    "prefetch": {
+      "langSummary": "{{lang}} : {{fetched}} jour(s) téléchargé(s), {{cached}} déjà en cache",
+      "langFailed": "{{lang}} : {{count}} en échec ({{dates}})",
+      "success": "Téléchargement terminé",
+      "partial": "Téléchargement terminé avec des échecs",
+      "error": "Échec du téléchargement des lectures",
+      "selectLang": "Sélectionnez au moins une langue"
+    },
+    "cols": {
+      "date": "Date",
+      "day": "Jour liturgique",
+      "color": "Couleur",
+      "gospel": "Évangile",
+      "texts": "Textes",
+      "fetchedAt": "Récupéré le",
+      "actions": "Actions"
+    },
+    "complete": "Complet",
+    "incomplete": "Incomplet ({{count}})",
+    "incompleteTooltip": "{{count}} lecture(s) dont le texte anglais n'a pas pu être trouvé",
+    "view": "Voir",
+    "remove": {
+      "title": "Retirer ce jour du cache ({{lang}}) ?",
+      "content": "Il sera re-téléchargé à la prochaine demande.",
+      "ok": "Retirer",
+      "done": "Jour retiré du cache"
+    },
+    "labels": {
+      "lecture_1": "1re lecture",
+      "lecture_2": "2e lecture",
+      "psaume": "Psaume",
+      "cantique": "Cantique",
+      "evangile": "Évangile",
+      "sequence": "Séquence",
+      "epitre": "Épître"
+    },
+    "colors": {
+      "vert": "vert",
+      "blanc": "blanc",
+      "rouge": "rouge",
+      "violet": "violet",
+      "rose": "rose",
+      "noir": "noir",
+      "or": "or"
+    },
+    "drawer": {
+      "source": "Source : {{source}}",
+      "frRef": "Réf. française : {{ref}}",
+      "missingTexts": "{{count}} texte(s) anglais introuvable(s) pour ce jour",
+      "textUnavailable": "Texte anglais indisponible pour cette référence.",
+      "alleluia": "Acclamation de l'Évangile",
+      "loading": "Chargement des lectures…",
+      "loadError": "Impossible de charger les lectures de ce jour."
+    }
+  }
+}

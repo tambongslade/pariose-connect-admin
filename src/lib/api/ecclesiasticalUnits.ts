@@ -3,6 +3,8 @@ import { apiClient } from './client';
 export interface EcclesiasticalUnit {
   code: number;
   libelle: string;
+  /** Photo path from POST /uploads/image, e.g. /uploads/2026/11/x.jpg */
+  image_url?: string | null;
   description?: string;
   titre?: string;
   adresse?: string;
@@ -35,6 +37,8 @@ export interface Translation {
 
 export interface CreateEcclesiasticalUnitDto {
   libelle: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   description?: string;
   titre?: string;
   adresse?: string;
@@ -52,6 +56,8 @@ export interface CreateEcclesiasticalUnitDto {
 
 export interface UpdateEcclesiasticalUnitDto {
   libelle?: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   description?: string;
   titre?: string;
   adresse?: string;

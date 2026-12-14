@@ -43,28 +43,30 @@ import {
 import { useEcclesiasticalUnits } from '../lib/hooks/useEcclesiasticalUnits';
 import type { Celebration, MassIntention } from '../lib/api/celebrations';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-const CELEBRATION_TYPES = [
-  { value: 'regular', label: 'Régulière', color: 'blue' },
-  { value: 'special', label: 'Spéciale', color: 'purple' },
-  { value: 'feast', label: 'Fête', color: 'gold' },
-  { value: 'wedding', label: 'Mariage', color: 'pink' },
-  { value: 'funeral', label: 'Funérailles', color: 'default' },
-  { value: 'baptism', label: 'Baptême', color: 'cyan' },
+const CELEBRATION_TYPE_VALUES = [
+  { value: 'regular', color: 'blue' },
+  { value: 'special', color: 'purple' },
+  { value: 'feast', color: 'gold' },
+  { value: 'wedding', color: 'pink' },
+  { value: 'funeral', color: 'default' },
+  { value: 'baptism', color: 'cyan' },
 ];
 
-const FREQUENCIES = [
-  { value: 'daily', label: 'Quotidienne' },
-  { value: 'weekly', label: 'Hebdomadaire' },
-  { value: 'monthly', label: 'Mensuelle' },
-  { value: 'yearly', label: 'Annuelle' },
-  { value: 'once', label: 'Une fois' },
-];
+const FREQUENCY_VALUES = ['daily', 'weekly', 'monthly', 'yearly', 'once'];
 
 export function CelebrationsManagement() {
+  const { t } = useTranslation();
+  const CELEBRATION_TYPES = CELEBRATION_TYPE_VALUES.map((type) => ({
+    ...type,
+    label: t(`celebrations.types.${type.value}`),
+  }));
+  const FREQUENCIES = FREQUENCY_VALUES.map((value) => ({ value, label: t(`celebrations.frequencies.${value}`) }));
   const [activeTab, setActiveTab] = useState('celebrations');
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<string | undefined>();
@@ -100,12 +102,12 @@ export function CelebrationsManagement() {
   const [intentionForm] = Form.useForm();
 
   const getTypeTag = (type?: string) => {
-    const typeConfig = CELEBRATION_TYPES.find((t) => t.value === type);
-    return typeConfig || { label: 'Non défini', color: 'default' };
+    const typeConfig = CELEBRATION_TYPES.find((c) => c.value === type);
+    return typeConfig || { label: t('common.notSet'), color: 'default' };
   };
 
   const getFrequencyLabel = (granularite?: string) => {
-    return FREQUENCIES.find((f) => f.value === granularite)?.label || 'Non défini';
+    return FREQUENCIES.find((f) => f.value === granularite)?.label || t('common.notSet');
   };
 
   // Celebration handlers
@@ -144,30 +146,30 @@ export function CelebrationsManagement() {
           id: editingCelebration.code,
           data: celebrationData,
         });
-        message.success('Célébration modifiée avec succès');
+        message.success(t('celebrations.updated'));
       } else {
         await createCelebration.mutateAsync(celebrationData);
-        message.success('Célébration créée avec succès');
+        message.success(t('celebrations.created'));
       }
       handleCloseCelebrationModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDeleteCelebration = (celebration: Celebration) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${celebration.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('celebrations.deleteConfirm', { name: celebration.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteCelebration.mutateAsync(celebration.code);
-          message.success('Célébration supprimée avec succès');
+          message.success(t('celebrations.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer cette célébration');
+          message.error(error.response?.data?.message || t('celebrations.deleteError'));
         }
       },
     });
@@ -208,30 +210,30 @@ export function CelebrationsManagement() {
           id: editingIntention.code,
           data: intentionData,
         });
-        message.success('Intention de messe modifiée avec succès');
+        message.success(t('celebrations.intentionUpdated'));
       } else {
         await createIntention.mutateAsync(intentionData);
-        message.success('Intention de messe créée avec succès');
+        message.success(t('celebrations.intentionCreated'));
       }
       handleCloseIntentionModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDeleteIntention = (intention: MassIntention) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: 'Êtes-vous sûr de vouloir supprimer cette intention de messe ?',
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('celebrations.intentionDeleteConfirm'),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteIntention.mutateAsync(intention.code);
-          message.success('Intention supprimée avec succès');
+          message.success(t('celebrations.intentionDeleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer cette intention');
+          message.error(error.response?.data?.message || t('celebrations.intentionDeleteError'));
         }
       },
     });
@@ -239,7 +241,7 @@ export function CelebrationsManagement() {
 
   const celebrationColumns: ColumnsType<Celebration> = [
     {
-      title: 'Nom',
+      title: t('celebrations.cols.name'),
       dataIndex: 'libelle',
       key: 'libelle',
       render: (libelle: string) => (
@@ -250,7 +252,7 @@ export function CelebrationsManagement() {
       ),
     },
     {
-      title: 'Type',
+      title: t('celebrations.cols.type'),
       dataIndex: 'code_type',
       key: 'code_type',
       render: (code_type: string) => {
@@ -259,13 +261,13 @@ export function CelebrationsManagement() {
       },
     },
     {
-      title: 'Fréquence',
+      title: t('celebrations.cols.frequency'),
       dataIndex: 'granularite',
       key: 'granularite',
       render: (granularite: string) => getFrequencyLabel(granularite),
     },
     {
-      title: 'Horaire',
+      title: t('celebrations.cols.time'),
       dataIndex: 'code_horaire',
       key: 'code_horaire',
       render: (code_horaire: string) => (
@@ -278,19 +280,19 @@ export function CelebrationsManagement() {
       ),
     },
     {
-      title: 'Unité ecclésiale',
+      title: t('celebrations.cols.unit'),
       key: 'unit',
       render: (_, record) => record.ecclesiasticalUnit?.libelle || '-',
     },
     {
-      title: 'Intentions',
+      title: t('celebrations.cols.intentions'),
       key: 'intentions',
       render: (_, record) => (
         <Tag color="purple">{record.intentions?.length || 0}</Tag>
       ),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -313,7 +315,7 @@ export function CelebrationsManagement() {
 
   const intentionColumns: ColumnsType<MassIntention> = [
     {
-      title: 'Intention',
+      title: t('celebrations.cols.intention'),
       dataIndex: 'intention_messe',
       key: 'intention_messe',
       render: (intention: string) => (
@@ -324,24 +326,56 @@ export function CelebrationsManagement() {
       ),
     },
     {
-      title: 'Célébration',
-      key: 'celebration',
-      render: (_, record) => record.celebration?.libelle || '-',
+      title: t('celebrations.cols.requester'),
+      key: 'demandeur',
+      render: (_, record) =>
+        record.nom_demandeur ? (
+          <div>
+            <Text>{record.nom_demandeur}</Text>
+            {record.contact_demandeur && (
+              <div>
+                <Text type="secondary" style={{ fontSize: 12 }}>{record.contact_demandeur}</Text>
+              </div>
+            )}
+          </div>
+        ) : '-',
     },
     {
-      title: 'Montant versé',
+      title: t('celebrations.cols.celebration'),
+      key: 'celebration',
+      render: (_, record) =>
+        record.celebration?.libelle ||
+        (record.type_celebration && ['PROCHAINE', 'DOMINICALE', 'NEUVAINE'].includes(record.type_celebration)
+          ? t(`celebrations.celebrationKinds.${record.type_celebration}`)
+          : '-'),
+    },
+    {
+      title: t('celebrations.cols.payment'),
+      dataIndex: 'statut_paiement',
+      key: 'statut_paiement',
+      render: (s?: string) =>
+        s === 'PAYE' ? (
+          <Tag color="green">{t('celebrations.paymentStatus.PAYE')}</Tag>
+        ) : s === 'EN_ATTENTE' ? (
+          <Tag color="orange">{t('celebrations.paymentStatus.EN_ATTENTE')}</Tag>
+        ) : (
+          <Tag>{t('celebrations.paymentStatus.NON_PAYE')}</Tag>
+        ),
+    },
+    {
+      title: t('celebrations.cols.amount'),
       dataIndex: 'montant_verse',
       key: 'montant_verse',
-      render: (montant: string) => montant ? `${parseFloat(montant).toLocaleString()} FCFA` : '-',
+      render: (montant: string) => montant ? t('celebrations.currency', { amount: parseFloat(montant).toLocaleString(currentLocale()) }) : '-',
     },
     {
-      title: 'Date de versement',
+      title: t('celebrations.cols.paymentDate'),
       dataIndex: 'date_versement',
       key: 'date_versement',
-      render: (date: string) => date ? new Date(date).toLocaleDateString('fr-FR') : '-',
+      render: (date: string) => date ? new Date(date).toLocaleDateString(currentLocale()) : '-',
     },
     {
-      title: 'Créé par',
+      title: t('celebrations.cols.createdBy'),
       key: 'creator',
       render: (_, record) => {
         const creator = record.creator;
@@ -349,7 +383,7 @@ export function CelebrationsManagement() {
       },
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -376,9 +410,9 @@ export function CelebrationsManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Gestion des célébrations
+            {t('celebrations.title')}
           </Title>
-          <Text type="secondary">Gérez les messes et intentions</Text>
+          <Text type="secondary">{t('celebrations.subtitle')}</Text>
         </div>
       </div>
 
@@ -388,7 +422,7 @@ export function CelebrationsManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Total"
+                title={t('celebrations.stats.total')}
                 value={stats.total}
                 prefix={<CalendarOutlined />}
               />
@@ -397,28 +431,28 @@ export function CelebrationsManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="À venir"
+                title={t('celebrations.stats.upcoming')}
                 value={stats.upcoming}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{ content: { color: '#3f8600' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Passées"
+                title={t('celebrations.stats.past')}
                 value={stats.past}
-                valueStyle={{ color: '#cf1322' }}
+                styles={{ content: { color: '#cf1322' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Intentions"
+                title={t('celebrations.stats.intentions')}
                 value={massIntentions?.length || 0}
                 prefix={<HeartOutlined />}
-                valueStyle={{ color: '#1677ff' }}
+                styles={{ content: { color: '#1677ff' } }}
               />
             </Card>
           </Col>
@@ -432,29 +466,29 @@ export function CelebrationsManagement() {
         items={[
           {
             key: 'celebrations',
-            label: 'Célébrations',
+            label: t('celebrations.tabs.celebrations'),
             children: (
               <div className="space-y-4">
                 {/* Filters */}
                 <div className="flex items-center justify-between">
                   <Space>
                     <Input
-                      placeholder="Rechercher..."
+                      placeholder={t('common.search')}
                       prefix={<SearchOutlined />}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       style={{ width: 250 }}
                     />
                     <Select
-                      placeholder="Type"
+                      placeholder={t('celebrations.filters.type')}
                       style={{ width: 150 }}
                       allowClear
                       value={typeFilter}
                       onChange={setTypeFilter}
-                      options={CELEBRATION_TYPES.map((t) => ({ label: t.label, value: t.value }))}
+                      options={CELEBRATION_TYPES.map((c) => ({ label: c.label, value: c.value }))}
                     />
                     <Select
-                      placeholder="Unité ecclésiale"
+                      placeholder={t('celebrations.filters.unit')}
                       style={{ width: 200 }}
                       allowClear
                       showSearch
@@ -471,7 +505,7 @@ export function CelebrationsManagement() {
                     icon={<PlusOutlined />}
                     onClick={() => handleOpenCelebrationModal()}
                   >
-                    Nouvelle célébration
+                    {t('celebrations.new')}
                   </Button>
                 </div>
 
@@ -486,7 +520,7 @@ export function CelebrationsManagement() {
                     pageSize,
                     total: celebrationsResponse?.meta.total,
                     showSizeChanger: true,
-                    showTotal: (total) => `Total: ${total} célébrations`,
+                    showTotal: (total) => t('celebrations.total', { count: total }),
                     onChange: (newPage, newPageSize) => {
                       setPage(newPage);
                       setPageSize(newPageSize);
@@ -498,7 +532,7 @@ export function CelebrationsManagement() {
           },
           {
             key: 'intentions',
-            label: 'Intentions de messe',
+            label: t('celebrations.tabs.intentions'),
             children: (
               <div className="space-y-4">
                 <div className="flex justify-end">
@@ -507,7 +541,7 @@ export function CelebrationsManagement() {
                     icon={<PlusOutlined />}
                     onClick={() => handleOpenIntentionModal()}
                   >
-                    Nouvelle intention
+                    {t('celebrations.newIntention')}
                   </Button>
                 </div>
 
@@ -518,7 +552,7 @@ export function CelebrationsManagement() {
                   pagination={{
                     pageSize: 10,
                     showSizeChanger: true,
-                    showTotal: (total) => `Total: ${total} intentions`,
+                    showTotal: (total) => t('celebrations.totalIntentions', { count: total }),
                   }}
                 />
               </div>
@@ -529,7 +563,7 @@ export function CelebrationsManagement() {
 
       {/* Celebration Modal */}
       <Modal
-        title={editingCelebration ? 'Modifier la célébration' : 'Nouvelle célébration'}
+        title={editingCelebration ? t('celebrations.edit') : t('celebrations.new')}
         open={isCelebrationModalOpen}
         onCancel={handleCloseCelebrationModal}
         footer={null}
@@ -544,15 +578,15 @@ export function CelebrationsManagement() {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label="Nom"
+                label={t('celebrations.fields.name')}
                 name="libelle"
-                rules={[{ required: true, message: 'Veuillez saisir le nom' }]}
+                rules={[{ required: true, message: t('celebrations.rules.name') }]}
               >
-                <Input placeholder="Messe du dimanche" />
+                <Input placeholder={t('celebrations.placeholders.name')} />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Horaire" name="code_horaire">
+              <Form.Item label={t('celebrations.fields.time')} name="code_horaire">
                 <TimePicker style={{ width: '100%' }} format="HH:mm" />
               </Form.Item>
             </Col>
@@ -560,27 +594,27 @@ export function CelebrationsManagement() {
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Type" name="code_type">
+              <Form.Item label={t('celebrations.fields.type')} name="code_type">
                 <Select
-                  placeholder="Sélectionner le type"
-                  options={CELEBRATION_TYPES.map((t) => ({ label: t.label, value: t.value }))}
+                  placeholder={t('celebrations.placeholders.type')}
+                  options={CELEBRATION_TYPES.map((c) => ({ label: c.label, value: c.value }))}
                 />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Fréquence" name="granularite">
-                <Select placeholder="Sélectionner la fréquence" options={FREQUENCIES} />
+              <Form.Item label={t('celebrations.fields.frequency')} name="granularite">
+                <Select placeholder={t('celebrations.placeholders.frequency')} options={FREQUENCIES} />
               </Form.Item>
             </Col>
           </Row>
 
           <Form.Item
-            label="Unité ecclésiale"
+            label={t('celebrations.fields.unit')}
             name="code_unite_ecclesiale"
-            rules={[{ required: true, message: "Veuillez sélectionner l'unité ecclésiale" }]}
+            rules={[{ required: true, message: t('celebrations.rules.unit') }]}
           >
             <Select
-              placeholder="Sélectionner l'unité"
+              placeholder={t('celebrations.placeholders.unit')}
               showSearch
               options={unitsResponse?.data.map((u) => ({
                 label: u.libelle,
@@ -591,13 +625,13 @@ export function CelebrationsManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseCelebrationModal}>Annuler</Button>
+              <Button onClick={handleCloseCelebrationModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createCelebration.isPending || updateCelebration.isPending}
               >
-                {editingCelebration ? 'Modifier' : 'Créer'}
+                {editingCelebration ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>
@@ -606,7 +640,7 @@ export function CelebrationsManagement() {
 
       {/* Mass Intention Modal */}
       <Modal
-        title={editingIntention ? "Modifier l'intention" : 'Nouvelle intention de messe'}
+        title={editingIntention ? t('celebrations.editIntention') : t('celebrations.newIntentionFull')}
         open={isIntentionModalOpen}
         onCancel={handleCloseIntentionModal}
         footer={null}
@@ -619,12 +653,12 @@ export function CelebrationsManagement() {
           autoComplete="off"
         >
           <Form.Item
-            label="Célébration"
+            label={t('celebrations.fields.celebration')}
             name="code_celebration_eucharistique"
-            rules={[{ required: true, message: 'Veuillez sélectionner la célébration' }]}
+            rules={[{ required: true, message: t('celebrations.rules.celebration') }]}
           >
             <Select
-              placeholder="Sélectionner la célébration"
+              placeholder={t('celebrations.placeholders.celebration')}
               showSearch
               options={celebrationsResponse?.data.map((c) => ({
                 label: `${c.libelle} - ${c.code_horaire || ''}`,
@@ -634,19 +668,19 @@ export function CelebrationsManagement() {
           </Form.Item>
 
           <Form.Item
-            label="Intention"
+            label={t('celebrations.fields.intention')}
             name="intention_messe"
-            rules={[{ required: true, message: "Veuillez saisir l'intention" }]}
+            rules={[{ required: true, message: t('celebrations.rules.intention') }]}
           >
             <TextArea
               rows={3}
-              placeholder="Pour le repos de l'âme de..."
+              placeholder={t('celebrations.placeholders.intention')}
             />
           </Form.Item>
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Montant versé (FCFA)" name="montant_verse">
+              <Form.Item label={t('celebrations.fields.amount')} name="montant_verse">
                 <InputNumber
                   style={{ width: '100%' }}
                   min={0}
@@ -655,7 +689,7 @@ export function CelebrationsManagement() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Date de versement" name="date_versement">
+              <Form.Item label={t('celebrations.fields.paymentDate')} name="date_versement">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
@@ -663,13 +697,13 @@ export function CelebrationsManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseIntentionModal}>Annuler</Button>
+              <Button onClick={handleCloseIntentionModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createIntention.isPending || updateIntention.isPending}
               >
-                {editingIntention ? 'Modifier' : 'Créer'}
+                {editingIntention ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

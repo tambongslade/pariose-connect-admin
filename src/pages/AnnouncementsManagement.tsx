@@ -24,7 +24,6 @@ import {
   DeleteOutlined,
   SearchOutlined,
   NotificationOutlined,
-  CalendarOutlined,
   BellOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
@@ -42,11 +41,15 @@ import {
 import { useEcclesiasticalUnits } from '../lib/hooks/useEcclesiasticalUnits';
 import type { Announcement, AnnouncementType } from '../lib/api/announcements';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
+import { ImageUpload, ImageThumb } from '../components/ImageUpload';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
 export function AnnouncementsManagement() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('announcements');
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<number | undefined>();
@@ -94,6 +97,7 @@ export function AnnouncementsManagement() {
       setEditingAnnouncement(announcement);
       announcementForm.setFieldsValue({
         libelle: announcement.libelle,
+        image_url: announcement.image_url || '',
         contenu: announcement.contenu,
         code_type: announcement.code_type,
         code_unite_ecclesiale: announcement.code_unite_ecclesiale,
@@ -117,6 +121,7 @@ export function AnnouncementsManagement() {
     try {
       const announcementData = {
         ...values,
+        image_url: values.image_url || '',
         date_publication: values.date_publication ? values.date_publication.format('YYYY-MM-DD') : undefined,
         date_expiration: values.date_expiration ? values.date_expiration.format('YYYY-MM-DD') : undefined,
       };
@@ -126,30 +131,30 @@ export function AnnouncementsManagement() {
           id: editingAnnouncement.code,
           data: announcementData,
         });
-        message.success('Annonce modifiée avec succès');
+        message.success(t('announcements.updated'));
       } else {
         await createAnnouncement.mutateAsync(announcementData);
-        message.success('Annonce créée avec succès');
+        message.success(t('announcements.created'));
       }
       handleCloseAnnouncementModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDeleteAnnouncement = (announcement: Announcement) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${announcement.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('announcements.deleteConfirm', { name: announcement.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteAnnouncement.mutateAsync(announcement.code);
-          message.success('Annonce supprimée avec succès');
+          message.success(t('announcements.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer cette annonce');
+          message.error(error.response?.data?.message || t('announcements.deleteError'));
         }
       },
     });
@@ -183,30 +188,30 @@ export function AnnouncementsManagement() {
           id: editingType.code,
           data: values,
         });
-        message.success("Type d'annonce modifié avec succès");
+        message.success(t('announcements.typeUpdated'));
       } else {
         await createType.mutateAsync(values);
-        message.success("Type d'annonce créé avec succès");
+        message.success(t('announcements.typeCreated'));
       }
       handleCloseTypeModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDeleteType = (type: AnnouncementType) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${type.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('announcements.deleteConfirm', { name: type.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteType.mutateAsync(type.code);
-          message.success('Type supprimé avec succès');
+          message.success(t('announcements.typeDeleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer ce type');
+          message.error(error.response?.data?.message || t('announcements.typeDeleteError'));
         }
       },
     });
@@ -214,7 +219,14 @@ export function AnnouncementsManagement() {
 
   const announcementColumns: ColumnsType<Announcement> = [
     {
-      title: 'Titre',
+      title: t('common.image'),
+      dataIndex: 'image_url',
+      key: 'image_url',
+      width: 72,
+      render: (imageUrl: string | null) => <ImageThumb value={imageUrl} />,
+    },
+    {
+      title: t('announcements.cols.title'),
       dataIndex: 'libelle',
       key: 'libelle',
       render: (libelle: string, record) => (
@@ -225,7 +237,7 @@ export function AnnouncementsManagement() {
             {!isActive(record) && (
               <div>
                 <Tag color="default" style={{ marginTop: 4 }}>
-                  Expirée
+                  {t('announcements.expired')}
                 </Tag>
               </div>
             )}
@@ -234,7 +246,7 @@ export function AnnouncementsManagement() {
       ),
     },
     {
-      title: 'Contenu',
+      title: t('announcements.cols.content'),
       dataIndex: 'contenu',
       key: 'contenu',
       render: (contenu: string) => (
@@ -247,40 +259,40 @@ export function AnnouncementsManagement() {
       ),
     },
     {
-      title: 'Type',
+      title: t('announcements.cols.type'),
       key: 'type',
       render: (_, record) => record.announcementType?.libelle || '-',
     },
     {
-      title: 'Unité ecclésiale',
+      title: t('announcements.cols.unit'),
       key: 'unit',
       render: (_, record) => record.ecclesiasticalUnit?.libelle || '-',
     },
     {
-      title: 'Publication',
+      title: t('announcements.cols.publication'),
       dataIndex: 'date_publication',
       key: 'date_publication',
-      render: (date: string) => date ? new Date(date).toLocaleDateString('fr-FR') : '-',
+      render: (date: string) => date ? new Date(date).toLocaleDateString(currentLocale()) : '-',
     },
     {
-      title: 'Expiration',
+      title: t('announcements.cols.expiration'),
       dataIndex: 'date_expiration',
       key: 'date_expiration',
-      render: (date: string) => date ? new Date(date).toLocaleDateString('fr-FR') : 'Aucune',
+      render: (date: string) => date ? new Date(date).toLocaleDateString(currentLocale()) : t('announcements.noExpiration'),
     },
     {
-      title: 'Statut',
+      title: t('announcements.cols.status'),
       key: 'status',
       render: (_, record) => (
         isActive(record) ? (
-          <Badge status="success" text="Active" />
+          <Badge status="success" text={t('announcements.activeBadge')} />
         ) : (
-          <Badge status="default" text="Expirée" />
+          <Badge status="default" text={t('announcements.expired')} />
         )
       ),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -303,19 +315,19 @@ export function AnnouncementsManagement() {
 
   const typeColumns: ColumnsType<AnnouncementType> = [
     {
-      title: 'Nom',
+      title: t('announcements.cols.name'),
       dataIndex: 'libelle',
       key: 'libelle',
       render: (libelle: string) => <Text strong>{libelle}</Text>,
     },
     {
-      title: 'Description',
+      title: t('announcements.cols.description'),
       dataIndex: 'description',
       key: 'description',
       render: (description: string) => description || '-',
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -342,9 +354,9 @@ export function AnnouncementsManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Gestion des annonces
+            {t('announcements.title')}
           </Title>
-          <Text type="secondary">Gérez les annonces paroissiales</Text>
+          <Text type="secondary">{t('announcements.subtitle')}</Text>
         </div>
       </div>
 
@@ -354,7 +366,7 @@ export function AnnouncementsManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Total"
+                title={t('announcements.stats.total')}
                 value={stats.total}
                 prefix={<BellOutlined />}
               />
@@ -363,27 +375,27 @@ export function AnnouncementsManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Actives"
+                title={t('announcements.stats.active')}
                 value={stats.active}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{ content: { color: '#3f8600' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Expirées"
+                title={t('announcements.stats.expired')}
                 value={stats.expired}
-                valueStyle={{ color: '#cf1322' }}
+                styles={{ content: { color: '#cf1322' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Types"
+                title={t('announcements.stats.types')}
                 value={Object.keys(stats.byType || {}).length}
-                valueStyle={{ color: '#1677ff' }}
+                styles={{ content: { color: '#1677ff' } }}
               />
             </Card>
           </Col>
@@ -397,30 +409,30 @@ export function AnnouncementsManagement() {
         items={[
           {
             key: 'announcements',
-            label: 'Annonces',
+            label: t('announcements.tabs.announcements'),
             children: (
               <div className="space-y-4">
                 {/* Filters */}
                 <div className="flex items-center justify-between">
                   <Space>
                     <Input
-                      placeholder="Rechercher..."
+                      placeholder={t('common.search')}
                       prefix={<SearchOutlined />}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       style={{ width: 250 }}
                     />
                     <Select
-                      placeholder="Type"
+                      placeholder={t('announcements.filters.type')}
                       style={{ width: 180 }}
                       allowClear
                       showSearch
                       value={typeFilter}
                       onChange={setTypeFilter}
-                      options={announcementTypes?.map((t) => ({ label: t.libelle, value: t.code }))}
+                      options={announcementTypes?.map((type) => ({ label: type.libelle, value: type.code }))}
                     />
                     <Select
-                      placeholder="Unité"
+                      placeholder={t('announcements.filters.unit')}
                       style={{ width: 200 }}
                       allowClear
                       showSearch
@@ -432,13 +444,13 @@ export function AnnouncementsManagement() {
                       }))}
                     />
                     <Select
-                      placeholder="Toutes"
+                      placeholder={t('announcements.filters.all')}
                       style={{ width: 150 }}
                       value={activeOnly}
                       onChange={setActiveOnly}
                       options={[
-                        { label: 'Toutes', value: false },
-                        { label: 'Actives seulement', value: true },
+                        { label: t('announcements.filters.all'), value: false },
+                        { label: t('announcements.filters.activeOnly'), value: true },
                       ]}
                     />
                   </Space>
@@ -447,7 +459,7 @@ export function AnnouncementsManagement() {
                     icon={<PlusOutlined />}
                     onClick={() => handleOpenAnnouncementModal()}
                   >
-                    Nouvelle annonce
+                    {t('announcements.new')}
                   </Button>
                 </div>
 
@@ -462,7 +474,7 @@ export function AnnouncementsManagement() {
                     pageSize,
                     total: announcementsResponse?.meta.total,
                     showSizeChanger: true,
-                    showTotal: (total) => `Total: ${total} annonces`,
+                    showTotal: (total) => t('announcements.total', { count: total }),
                     onChange: (newPage, newPageSize) => {
                       setPage(newPage);
                       setPageSize(newPageSize);
@@ -474,7 +486,7 @@ export function AnnouncementsManagement() {
           },
           {
             key: 'types',
-            label: "Types d'annonces",
+            label: t('announcements.tabs.types'),
             children: (
               <div className="space-y-4">
                 <div className="flex justify-end">
@@ -483,7 +495,7 @@ export function AnnouncementsManagement() {
                     icon={<PlusOutlined />}
                     onClick={() => handleOpenTypeModal()}
                   >
-                    Nouveau type
+                    {t('announcements.newType')}
                   </Button>
                 </div>
 
@@ -494,7 +506,7 @@ export function AnnouncementsManagement() {
                   pagination={{
                     pageSize: 10,
                     showSizeChanger: true,
-                    showTotal: (total) => `Total: ${total} types`,
+                    showTotal: (total) => t('announcements.totalTypes', { count: total }),
                   }}
                 />
               </div>
@@ -505,7 +517,7 @@ export function AnnouncementsManagement() {
 
       {/* Announcement Modal */}
       <Modal
-        title={editingAnnouncement ? "Modifier l'annonce" : 'Nouvelle annonce'}
+        title={editingAnnouncement ? t('announcements.edit') : t('announcements.new')}
         open={isAnnouncementModalOpen}
         onCancel={handleCloseAnnouncementModal}
         footer={null}
@@ -517,39 +529,43 @@ export function AnnouncementsManagement() {
           onFinish={handleSubmitAnnouncement}
           autoComplete="off"
         >
-          <Form.Item
-            label="Titre"
-            name="libelle"
-            rules={[{ required: true, message: 'Veuillez saisir le titre' }]}
-          >
-            <Input placeholder="Fête paroissiale ce dimanche" />
+          <Form.Item label={t('announcements.fields.photo')} name="image_url">
+            <ImageUpload />
           </Form.Item>
 
-          <Form.Item label="Contenu" name="contenu">
+          <Form.Item
+            label={t('announcements.fields.title')}
+            name="libelle"
+            rules={[{ required: true, message: t('announcements.rules.title') }]}
+          >
+            <Input placeholder={t('announcements.placeholders.title')} />
+          </Form.Item>
+
+          <Form.Item label={t('announcements.fields.content')} name="contenu">
             <TextArea
               rows={6}
-              placeholder="Rejoignez-nous pour notre fête paroissiale annuelle..."
+              placeholder={t('announcements.placeholders.content')}
             />
           </Form.Item>
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Type d'annonce" name="code_type">
+              <Form.Item label={t('announcements.fields.type')} name="code_type">
                 <Select
-                  placeholder="Sélectionner"
+                  placeholder={t('announcements.placeholders.select')}
                   showSearch
                   allowClear
-                  options={announcementTypes?.map((t) => ({
-                    label: t.libelle,
-                    value: t.code,
+                  options={announcementTypes?.map((type) => ({
+                    label: type.libelle,
+                    value: type.code,
                   }))}
                 />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Unité ecclésiale" name="code_unite_ecclesiale">
+              <Form.Item label={t('announcements.fields.unit')} name="code_unite_ecclesiale">
                 <Select
-                  placeholder="Sélectionner"
+                  placeholder={t('announcements.placeholders.select')}
                   showSearch
                   allowClear
                   options={unitsResponse?.data.map((u) => ({
@@ -563,12 +579,12 @@ export function AnnouncementsManagement() {
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Date de publication" name="date_publication">
+              <Form.Item label={t('announcements.fields.publication')} name="date_publication">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Date d'expiration" name="date_expiration">
+              <Form.Item label={t('announcements.fields.expiration')} name="date_expiration">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
@@ -576,13 +592,13 @@ export function AnnouncementsManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseAnnouncementModal}>Annuler</Button>
+              <Button onClick={handleCloseAnnouncementModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createAnnouncement.isPending || updateAnnouncement.isPending}
               >
-                {editingAnnouncement ? 'Modifier' : 'Créer'}
+                {editingAnnouncement ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>
@@ -591,7 +607,7 @@ export function AnnouncementsManagement() {
 
       {/* Announcement Type Modal */}
       <Modal
-        title={editingType ? "Modifier le type d'annonce" : "Nouveau type d'annonce"}
+        title={editingType ? t('announcements.editType') : t('announcements.newTypeFull')}
         open={isTypeModalOpen}
         onCancel={handleCloseTypeModal}
         footer={null}
@@ -604,26 +620,26 @@ export function AnnouncementsManagement() {
           autoComplete="off"
         >
           <Form.Item
-            label="Nom"
+            label={t('announcements.fields.name')}
             name="libelle"
-            rules={[{ required: true, message: 'Veuillez saisir le nom' }]}
+            rules={[{ required: true, message: t('announcements.rules.name') }]}
           >
-            <Input placeholder="Événement" />
+            <Input placeholder={t('announcements.placeholders.typeName')} />
           </Form.Item>
 
-          <Form.Item label="Description" name="description">
-            <TextArea rows={4} placeholder="Annonces liées aux événements paroissiaux..." />
+          <Form.Item label={t('announcements.fields.description')} name="description">
+            <TextArea rows={4} placeholder={t('announcements.placeholders.typeDescription')} />
           </Form.Item>
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseTypeModal}>Annuler</Button>
+              <Button onClick={handleCloseTypeModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createType.isPending || updateType.isPending}
               >
-                {editingType ? 'Modifier' : 'Créer'}
+                {editingType ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

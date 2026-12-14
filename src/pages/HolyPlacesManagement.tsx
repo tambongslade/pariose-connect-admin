@@ -36,10 +36,13 @@ import {
 } from '../lib/hooks/useHolyPlaces';
 import { useEcclesiasticalUnits } from '../lib/hooks/useEcclesiasticalUnits';
 import type { HolyPlace } from '../lib/api/holyPlaces';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
 
 const { Title, Text } = Typography;
 
 export function HolyPlacesManagement() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [unitFilter, setUnitFilter] = useState<number | undefined>();
   const [page, setPage] = useState(1);
@@ -94,30 +97,30 @@ export function HolyPlacesManagement() {
           id: editingHolyPlace.code,
           data: values,
         });
-        message.success('Lieu saint modifié avec succès');
+        message.success(t('holyPlaces.updated'));
       } else {
         await createHolyPlace.mutateAsync(values);
-        message.success('Lieu saint créé avec succès');
+        message.success(t('holyPlaces.created'));
       }
       handleCloseModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDelete = (holyPlace: HolyPlace) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${holyPlace.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('holyPlaces.deleteConfirm', { name: holyPlace.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteHolyPlace.mutateAsync(holyPlace.code);
-          message.success('Lieu saint supprimé avec succès');
+          message.success(t('holyPlaces.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer ce lieu');
+          message.error(error.response?.data?.message || t('holyPlaces.deleteError'));
         }
       },
     });
@@ -131,7 +134,7 @@ export function HolyPlacesManagement() {
 
   const columns: ColumnsType<HolyPlace> = [
     {
-      title: 'Photo',
+      title: t('holyPlaces.cols.photo'),
       dataIndex: 'photo',
       key: 'photo',
       width: 80,
@@ -139,7 +142,7 @@ export function HolyPlacesManagement() {
         photo ? (
           <Image
             src={photo}
-            alt="Holy place"
+            alt={t('holyPlaces.photoAlt')}
             width={50}
             height={50}
             style={{ objectFit: 'cover', borderRadius: 4 }}
@@ -162,13 +165,13 @@ export function HolyPlacesManagement() {
         ),
     },
     {
-      title: 'Nom',
+      title: t('holyPlaces.cols.name'),
       dataIndex: 'libelle',
       key: 'libelle',
       render: (libelle: string) => <Text strong>{libelle}</Text>,
     },
     {
-      title: 'Adresse',
+      title: t('holyPlaces.cols.address'),
       dataIndex: 'adresse',
       key: 'adresse',
       render: (adresse: string) =>
@@ -182,16 +185,16 @@ export function HolyPlacesManagement() {
         ),
     },
     {
-      title: 'Coordonnées GPS',
+      title: t('holyPlaces.cols.coordinates'),
       key: 'coordinates',
       render: (_, record) =>
         record.latitude && record.longitude ? (
-          <Space direction="vertical" size="small">
+          <Space orientation="vertical" size="small">
             <Tag icon={<GlobalOutlined />} color="blue">
-              Lat: {parseFloat(record.latitude).toFixed(4)}
+              {t('holyPlaces.lat', { value: parseFloat(record.latitude).toFixed(4) })}
             </Tag>
             <Tag icon={<GlobalOutlined />} color="green">
-              Long: {parseFloat(record.longitude).toFixed(4)}
+              {t('holyPlaces.long', { value: parseFloat(record.longitude).toFixed(4) })}
             </Tag>
             <Button
               type="link"
@@ -199,7 +202,7 @@ export function HolyPlacesManagement() {
               icon={<EnvironmentOutlined />}
               onClick={() => handleViewOnMap(record.latitude, record.longitude)}
             >
-              Voir sur la carte
+              {t('holyPlaces.viewOnMap')}
             </Button>
           </Space>
         ) : (
@@ -207,18 +210,18 @@ export function HolyPlacesManagement() {
         ),
     },
     {
-      title: 'Unité ecclésiale',
+      title: t('holyPlaces.cols.unit'),
       key: 'unit',
       render: (_, record) => record.ecclesiasticalUnit?.libelle || '-',
     },
     {
-      title: 'Date création',
+      title: t('holyPlaces.cols.createdAt'),
       dataIndex: 'date_creation',
       key: 'date_creation',
-      render: (date: string) => new Date(date).toLocaleDateString('fr-FR'),
+      render: (date: string) => new Date(date).toLocaleDateString(currentLocale()),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -245,12 +248,12 @@ export function HolyPlacesManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Lieux saints
+            {t('holyPlaces.title')}
           </Title>
-          <Text type="secondary">Gérez les sanctuaires, chapelles et lieux de pèlerinage</Text>
+          <Text type="secondary">{t('holyPlaces.subtitle')}</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-          Nouveau lieu saint
+          {t('holyPlaces.new')}
         </Button>
       </div>
 
@@ -260,7 +263,7 @@ export function HolyPlacesManagement() {
           <Col xs={24} sm={8}>
             <Card>
               <Statistic
-                title="Total des lieux"
+                title={t('holyPlaces.stats.total')}
                 value={stats.total}
                 prefix={<EnvironmentOutlined />}
               />
@@ -269,20 +272,20 @@ export function HolyPlacesManagement() {
           <Col xs={24} sm={8}>
             <Card>
               <Statistic
-                title="Avec photos"
+                title={t('holyPlaces.stats.withPhotos')}
                 value={stats.withPhotos}
                 prefix={<CameraOutlined />}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{ content: { color: '#3f8600' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={8}>
             <Card>
               <Statistic
-                title="Avec coordonnées GPS"
+                title={t('holyPlaces.stats.withCoordinates')}
                 value={stats.withCoordinates}
                 prefix={<GlobalOutlined />}
-                valueStyle={{ color: '#1677ff' }}
+                styles={{ content: { color: '#1677ff' } }}
               />
             </Card>
           </Col>
@@ -292,14 +295,14 @@ export function HolyPlacesManagement() {
       {/* Filters */}
       <Space>
         <Input
-          placeholder="Rechercher un lieu..."
+          placeholder={t('holyPlaces.searchPlaceholder')}
           prefix={<SearchOutlined />}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{ width: 250 }}
         />
         <Select
-          placeholder="Unité ecclésiale"
+          placeholder={t('holyPlaces.unitFilter')}
           style={{ width: 200 }}
           allowClear
           showSearch
@@ -323,7 +326,7 @@ export function HolyPlacesManagement() {
           pageSize,
           total: holyPlacesResponse?.meta.total,
           showSizeChanger: true,
-          showTotal: (total) => `Total: ${total} lieux`,
+          showTotal: (total) => t('holyPlaces.total', { count: total }),
           onChange: (newPage, newPageSize) => {
             setPage(newPage);
             setPageSize(newPageSize);
@@ -333,7 +336,7 @@ export function HolyPlacesManagement() {
 
       {/* Create/Edit Modal */}
       <Modal
-        title={editingHolyPlace ? 'Modifier le lieu saint' : 'Nouveau lieu saint'}
+        title={editingHolyPlace ? t('holyPlaces.edit') : t('holyPlaces.new')}
         open={isModalOpen}
         onCancel={handleCloseModal}
         footer={null}
@@ -346,31 +349,31 @@ export function HolyPlacesManagement() {
           autoComplete="off"
         >
           <Form.Item
-            label="Nom"
+            label={t('holyPlaces.fields.name')}
             name="libelle"
-            rules={[{ required: true, message: 'Veuillez entrer le nom du lieu' }]}
+            rules={[{ required: true, message: t('holyPlaces.rules.name') }]}
           >
-            <Input placeholder="Sanctuaire de Notre-Dame de Lourdes" />
+            <Input placeholder={t('holyPlaces.placeholders.name')} />
           </Form.Item>
 
-          <Form.Item label="Adresse" name="adresse">
+          <Form.Item label={t('holyPlaces.fields.address')} name="adresse">
             <Input.TextArea
               rows={2}
-              placeholder="456 Rue du Pèlerinage, Yaoundé, Cameroun"
+              placeholder={t('holyPlaces.placeholders.address')}
             />
           </Form.Item>
 
-          <Form.Item label="URL de la photo" name="photo">
+          <Form.Item label={t('holyPlaces.fields.photoUrl')} name="photo">
             <Input placeholder="https://example.com/photos/shrine.jpg" />
           </Form.Item>
 
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label="Latitude"
+                label={t('holyPlaces.fields.latitude')}
                 name="latitude"
                 rules={[
-                  { type: 'number', min: -90, max: 90, message: 'Entre -90 et 90' },
+                  { type: 'number', min: -90, max: 90, message: t('holyPlaces.rules.latitude') },
                 ]}
               >
                 <InputNumber
@@ -383,10 +386,10 @@ export function HolyPlacesManagement() {
             </Col>
             <Col span={12}>
               <Form.Item
-                label="Longitude"
+                label={t('holyPlaces.fields.longitude')}
                 name="longitude"
                 rules={[
-                  { type: 'number', min: -180, max: 180, message: 'Entre -180 et 180' },
+                  { type: 'number', min: -180, max: 180, message: t('holyPlaces.rules.longitude') },
                 ]}
               >
                 <InputNumber
@@ -399,9 +402,9 @@ export function HolyPlacesManagement() {
             </Col>
           </Row>
 
-          <Form.Item label="Unité ecclésiale" name="code_unite_ecclesiale">
+          <Form.Item label={t('holyPlaces.fields.unit')} name="code_unite_ecclesiale">
             <Select
-              placeholder="Sélectionner l'unité"
+              placeholder={t('holyPlaces.placeholders.unit')}
               showSearch
               allowClear
               options={unitsResponse?.data.map((u) => ({
@@ -413,13 +416,13 @@ export function HolyPlacesManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseModal}>Annuler</Button>
+              <Button onClick={handleCloseModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createHolyPlace.isPending || updateHolyPlace.isPending}
               >
-                {editingHolyPlace ? 'Modifier' : 'Créer'}
+                {editingHolyPlace ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

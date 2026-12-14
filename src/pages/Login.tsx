@@ -5,11 +5,14 @@ import { Button } from '../components/ui/Button';
 import churchImage from '../assets/church.jpg';
 import { login } from '../lib/api/auth';
 import { isAdmin } from '../lib/auth';
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 
 const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'PRIEST', 'DEACON'];
 
 export function Login() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -41,9 +44,7 @@ export function Login() {
       if (!hasAdminRole && !isAdminUsername && userRoles.length > 0) {
         // User has roles but none are admin roles
         localStorage.clear();
-        setError(
-          "Accès refusé. Vous n'avez pas les permissions nécessaires pour accéder au tableau de bord administrateur."
-        );
+        setError(t('login.errors.accessDenied'));
         setIsLoading(false);
         return;
       }
@@ -53,16 +54,16 @@ export function Login() {
         navigate('/', { replace: true });
       } else {
         localStorage.clear();
-        setError('Erreur de configuration des rôles.');
+        setError(t('login.errors.roleConfig'));
       }
     } catch (err: any) {
       console.error('Login error:', err);
       if (err.response?.status === 401) {
-        setError('Nom d\'utilisateur ou mot de passe incorrect.');
+        setError(t('login.errors.invalidCredentials'));
       } else if (err.response?.status === 404) {
-        setError('Utilisateur non trouvé.');
+        setError(t('login.errors.userNotFound'));
       } else {
-        setError('Erreur de connexion. Veuillez réessayer.');
+        setError(t('login.errors.generic'));
       }
     } finally {
       setIsLoading(false);
@@ -76,7 +77,7 @@ export function Login() {
         <div className="absolute inset-0">
           <img
             src={churchImage}
-            alt="Église"
+            alt={t('login.churchAlt')}
             className="w-full h-full object-cover"
           />
         </div>
@@ -88,10 +89,10 @@ export function Login() {
             <h1 className="text-3xl font-bold">Parriose Connect</h1>
           </div>
           <h2 className="text-4xl font-bold mb-4">
-            Bienvenue dans votre espace administrateur
+            {t('login.welcomeTitle')}
           </h2>
           <p className="text-lg text-white/90 mb-8">
-            Gérez votre paroisse de manière simple et efficace. Restez connecté avec votre communauté.
+            {t('login.welcomeText')}
           </p>
           <div className="space-y-4">
             <div className="flex items-start gap-3">
@@ -99,8 +100,8 @@ export function Login() {
                 <span className="text-xs">✓</span>
               </div>
               <div>
-                <p className="font-semibold">Gestion des membres</p>
-                <p className="text-sm text-white/80">Suivez et gérez tous vos fidèles</p>
+                <p className="font-semibold">{t('login.feature1Title')}</p>
+                <p className="text-sm text-white/80">{t('login.feature1Text')}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -108,8 +109,8 @@ export function Login() {
                 <span className="text-xs">✓</span>
               </div>
               <div>
-                <p className="font-semibold">Organisation des événements</p>
-                <p className="text-sm text-white/80">Planifiez messes et activités paroissiales</p>
+                <p className="font-semibold">{t('login.feature2Title')}</p>
+                <p className="text-sm text-white/80">{t('login.feature2Text')}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
@@ -117,8 +118,8 @@ export function Login() {
                 <span className="text-xs">✓</span>
               </div>
               <div>
-                <p className="font-semibold">Suivi des dons</p>
-                <p className="text-sm text-white/80">Gérez les offrandes et contributions</p>
+                <p className="font-semibold">{t('login.feature3Title')}</p>
+                <p className="text-sm text-white/80">{t('login.feature3Text')}</p>
               </div>
             </div>
           </div>
@@ -126,7 +127,10 @@ export function Login() {
       </div>
 
       {/* Right Side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gray-50">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gray-50 relative">
+        <div className="absolute top-4 right-4">
+          <LanguageSwitcher />
+        </div>
         <div className="w-full max-w-md">
           {/* Logo for mobile */}
           <div className="lg:hidden text-center mb-8">
@@ -139,8 +143,8 @@ export function Login() {
           {/* Login Card */}
           <div className="bg-white rounded-2xl shadow-lg p-8">
             <div className="mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Connexion</h2>
-              <p className="text-gray-600">Accédez à votre tableau de bord</p>
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">{t('login.title')}</h2>
+              <p className="text-gray-600">{t('login.subtitle')}</p>
             </div>
 
             {error && (
@@ -153,7 +157,7 @@ export function Login() {
               {/* Username */}
               <div>
                 <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom d'utilisateur
+                  {t('login.username')}
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -173,7 +177,7 @@ export function Login() {
               {/* Password */}
               <div>
                 <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                  Mot de passe
+                  {t('login.password')}
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -197,10 +201,10 @@ export function Login() {
                     type="checkbox"
                     className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
                   />
-                  <span className="ml-2 text-sm text-gray-600">Se souvenir de moi</span>
+                  <span className="ml-2 text-sm text-gray-600">{t('login.rememberMe')}</span>
                 </label>
                 <a href="#" className="text-sm text-indigo-600 hover:text-indigo-500 font-medium">
-                  Mot de passe oublié?
+                  {t('login.forgotPassword')}
                 </a>
               </div>
 
@@ -211,16 +215,16 @@ export function Login() {
                 size="lg"
                 disabled={isLoading}
               >
-                {isLoading ? 'Connexion en cours...' : 'Se connecter'}
+                {isLoading ? t('login.submitting') : t('login.submit')}
               </Button>
             </form>
 
             {/* Footer */}
             <div className="mt-8 text-center">
               <p className="text-sm text-gray-600">
-                Vous n'avez pas de compte?{' '}
+                {t('login.noAccount')}{' '}
                 <a href="#" className="text-indigo-600 hover:text-indigo-500 font-medium">
-                  Contactez l'administrateur
+                  {t('login.contactAdmin')}
                 </a>
               </p>
             </div>
@@ -228,7 +232,7 @@ export function Login() {
 
           {/* Copyright */}
           <p className="text-center text-sm text-gray-500 mt-8">
-            © 2026 Parriose Connect. Tous droits réservés.
+            {t('login.copyright')}
           </p>
         </div>
       </div>

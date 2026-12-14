@@ -24,7 +24,6 @@ import {
   SearchOutlined,
   CalendarOutlined,
   EnvironmentOutlined,
-  ClockCircleOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -41,25 +40,25 @@ import {
 import { useEcclesiasticalUnits } from '../lib/hooks/useEcclesiasticalUnits';
 import type { Activity, ActivityType } from '../lib/api/activities';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
+import { ImageUpload, ImageThumb } from '../components/ImageUpload';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
 
-const FREQUENCIES = [
-  { value: 'once', label: 'Une fois' },
-  { value: 'daily', label: 'Quotidienne' },
-  { value: 'weekly', label: 'Hebdomadaire' },
-  { value: 'monthly', label: 'Mensuelle' },
-  { value: 'yearly', label: 'Annuelle' },
-];
+const FREQUENCY_VALUES = ['once', 'daily', 'weekly', 'monthly', 'yearly'] as const;
 
-const STATUS_OPTIONS = [
-  { value: 0, label: 'Planifiée', color: 'blue' },
-  { value: 1, label: 'En cours', color: 'green' },
-  { value: 2, label: 'Terminée', color: 'default' },
+const STATUS_VALUES = [
+  { value: 0, color: 'blue' },
+  { value: 1, color: 'green' },
+  { value: 2, color: 'default' },
 ];
 
 export function ActivitiesManagement() {
+  const { t } = useTranslation();
+  const FREQUENCIES = FREQUENCY_VALUES.map((value) => ({ value, label: t(`activities.frequencies.${value}`) }));
+  const STATUS_OPTIONS = STATUS_VALUES.map((s) => ({ ...s, label: t(`activities.statuses.${s.value}`) }));
   const [activeTab, setActiveTab] = useState('activities');
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<number | undefined>();
@@ -97,12 +96,12 @@ export function ActivitiesManagement() {
   const [typeForm] = Form.useForm();
 
   const getFrequencyLabel = (frequence?: string) => {
-    return FREQUENCIES.find((f) => f.value === frequence)?.label || 'Non défini';
+    return FREQUENCIES.find((f) => f.value === frequence)?.label || t('common.notSet');
   };
 
   const getStatusTag = (statut?: number) => {
     const status = STATUS_OPTIONS.find((s) => s.value === statut);
-    return status || { label: 'Non défini', color: 'default' };
+    return status || { label: t('common.notSet'), color: 'default' };
   };
 
   // Activity handlers
@@ -111,6 +110,7 @@ export function ActivitiesManagement() {
       setEditingActivity(activity);
       activityForm.setFieldsValue({
         libelle: activity.libelle,
+        image_url: activity.image_url || '',
         date_activite: activity.date_activite ? dayjs(activity.date_activite) : undefined,
         description: activity.description,
         frequence: activity.frequence,
@@ -138,6 +138,7 @@ export function ActivitiesManagement() {
     try {
       const activityData = {
         ...values,
+        image_url: values.image_url || '',
         date_activite: values.date_activite ? values.date_activite.format('YYYY-MM-DD') : undefined,
         date_debut: values.date_debut ? values.date_debut.format('YYYY-MM-DD') : undefined,
         date_fin: values.date_fin ? values.date_fin.format('YYYY-MM-DD') : undefined,
@@ -148,30 +149,30 @@ export function ActivitiesManagement() {
           id: editingActivity.code,
           data: activityData,
         });
-        message.success('Activité modifiée avec succès');
+        message.success(t('activities.updated'));
       } else {
         await createActivity.mutateAsync(activityData);
-        message.success('Activité créée avec succès');
+        message.success(t('activities.created'));
       }
       handleCloseActivityModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDeleteActivity = (activity: Activity) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${activity.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('activities.deleteConfirm', { name: activity.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteActivity.mutateAsync(activity.code);
-          message.success('Activité supprimée avec succès');
+          message.success(t('activities.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer cette activité');
+          message.error(error.response?.data?.message || t('activities.deleteError'));
         }
       },
     });
@@ -205,30 +206,30 @@ export function ActivitiesManagement() {
           id: editingType.code,
           data: values,
         });
-        message.success("Type d'activité modifié avec succès");
+        message.success(t('activities.typeUpdated'));
       } else {
         await createType.mutateAsync(values);
-        message.success("Type d'activité créé avec succès");
+        message.success(t('activities.typeCreated'));
       }
       handleCloseTypeModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDeleteType = (type: ActivityType) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${type.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('activities.deleteConfirm', { name: type.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteType.mutateAsync(type.code);
-          message.success('Type supprimé avec succès');
+          message.success(t('activities.typeDeleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer ce type');
+          message.error(error.response?.data?.message || t('activities.typeDeleteError'));
         }
       },
     });
@@ -236,7 +237,14 @@ export function ActivitiesManagement() {
 
   const activityColumns: ColumnsType<Activity> = [
     {
-      title: 'Nom',
+      title: t('common.image'),
+      dataIndex: 'image_url',
+      key: 'image_url',
+      width: 72,
+      render: (imageUrl: string | null) => <ImageThumb value={imageUrl} />,
+    },
+    {
+      title: t('activities.cols.name'),
       dataIndex: 'libelle',
       key: 'libelle',
       render: (libelle: string) => (
@@ -247,18 +255,18 @@ export function ActivitiesManagement() {
       ),
     },
     {
-      title: 'Type',
+      title: t('activities.cols.type'),
       key: 'type',
       render: (_, record) => record.activityType?.libelle || '-',
     },
     {
-      title: 'Fréquence',
+      title: t('activities.cols.frequency'),
       dataIndex: 'frequence',
       key: 'frequence',
       render: (frequence: string) => getFrequencyLabel(frequence),
     },
     {
-      title: 'Statut',
+      title: t('activities.cols.status'),
       dataIndex: 'statut',
       key: 'statut',
       render: (statut: number) => {
@@ -267,7 +275,7 @@ export function ActivitiesManagement() {
       },
     },
     {
-      title: 'Lieu',
+      title: t('activities.cols.place'),
       dataIndex: 'lieu',
       key: 'lieu',
       render: (lieu: string) => lieu ? (
@@ -278,18 +286,18 @@ export function ActivitiesManagement() {
       ) : '-',
     },
     {
-      title: 'Unité ecclésiale',
+      title: t('activities.cols.unit'),
       key: 'unit',
       render: (_, record) => record.ecclesiasticalUnit?.libelle || '-',
     },
     {
-      title: 'Date',
+      title: t('activities.cols.date'),
       dataIndex: 'date_activite',
       key: 'date_activite',
-      render: (date: string) => date ? new Date(date).toLocaleDateString('fr-FR') : '-',
+      render: (date: string) => date ? new Date(date).toLocaleDateString(currentLocale()) : '-',
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -312,25 +320,25 @@ export function ActivitiesManagement() {
 
   const typeColumns: ColumnsType<ActivityType> = [
     {
-      title: 'Nom',
+      title: t('activities.cols.name'),
       dataIndex: 'libelle',
       key: 'libelle',
       render: (libelle: string) => <Text strong>{libelle}</Text>,
     },
     {
-      title: 'Description',
+      title: t('activities.cols.description'),
       dataIndex: 'description',
       key: 'description',
       render: (description: string) => description || '-',
     },
     {
-      title: 'Date création',
+      title: t('activities.cols.createdAt'),
       dataIndex: 'date_creation',
       key: 'date_creation',
-      render: (date: string) => new Date(date).toLocaleDateString('fr-FR'),
+      render: (date: string) => new Date(date).toLocaleDateString(currentLocale()),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -357,9 +365,9 @@ export function ActivitiesManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Gestion des activités
+            {t('activities.title')}
           </Title>
-          <Text type="secondary">Gérez les activités paroissiales</Text>
+          <Text type="secondary">{t('activities.subtitle')}</Text>
         </div>
       </div>
 
@@ -369,7 +377,7 @@ export function ActivitiesManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Total"
+                title={t('activities.stats.total')}
                 value={stats.total}
                 prefix={<CalendarOutlined />}
               />
@@ -378,27 +386,27 @@ export function ActivitiesManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="À venir"
+                title={t('activities.stats.upcoming')}
                 value={stats.upcoming}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{ content: { color: '#3f8600' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Passées"
+                title={t('activities.stats.past')}
                 value={stats.past}
-                valueStyle={{ color: '#cf1322' }}
+                styles={{ content: { color: '#cf1322' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="En cours"
+                title={t('activities.stats.ongoing')}
                 value={stats.byStatus.ongoing}
-                valueStyle={{ color: '#1677ff' }}
+                styles={{ content: { color: '#1677ff' } }}
               />
             </Card>
           </Col>
@@ -412,30 +420,30 @@ export function ActivitiesManagement() {
         items={[
           {
             key: 'activities',
-            label: 'Activités',
+            label: t('activities.tabs.activities'),
             children: (
               <div className="space-y-4">
                 {/* Filters */}
                 <div className="flex items-center justify-between">
                   <Space>
                     <Input
-                      placeholder="Rechercher..."
+                      placeholder={t('common.search')}
                       prefix={<SearchOutlined />}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       style={{ width: 250 }}
                     />
                     <Select
-                      placeholder="Type"
+                      placeholder={t('activities.filters.type')}
                       style={{ width: 180 }}
                       allowClear
                       showSearch
                       value={typeFilter}
                       onChange={setTypeFilter}
-                      options={activityTypes?.map((t) => ({ label: t.libelle, value: t.code }))}
+                      options={activityTypes?.map((type) => ({ label: type.libelle, value: type.code }))}
                     />
                     <Select
-                      placeholder="Unité"
+                      placeholder={t('activities.filters.unit')}
                       style={{ width: 200 }}
                       allowClear
                       showSearch
@@ -447,7 +455,7 @@ export function ActivitiesManagement() {
                       }))}
                     />
                     <Select
-                      placeholder="Statut"
+                      placeholder={t('activities.filters.status')}
                       style={{ width: 130 }}
                       allowClear
                       value={statusFilter}
@@ -460,7 +468,7 @@ export function ActivitiesManagement() {
                     icon={<PlusOutlined />}
                     onClick={() => handleOpenActivityModal()}
                   >
-                    Nouvelle activité
+                    {t('activities.new')}
                   </Button>
                 </div>
 
@@ -475,7 +483,7 @@ export function ActivitiesManagement() {
                     pageSize,
                     total: activitiesResponse?.meta.total,
                     showSizeChanger: true,
-                    showTotal: (total) => `Total: ${total} activités`,
+                    showTotal: (total) => t('activities.total', { count: total }),
                     onChange: (newPage, newPageSize) => {
                       setPage(newPage);
                       setPageSize(newPageSize);
@@ -487,7 +495,7 @@ export function ActivitiesManagement() {
           },
           {
             key: 'types',
-            label: "Types d'activités",
+            label: t('activities.tabs.types'),
             children: (
               <div className="space-y-4">
                 <div className="flex justify-end">
@@ -496,7 +504,7 @@ export function ActivitiesManagement() {
                     icon={<PlusOutlined />}
                     onClick={() => handleOpenTypeModal()}
                   >
-                    Nouveau type
+                    {t('activities.newType')}
                   </Button>
                 </div>
 
@@ -507,7 +515,7 @@ export function ActivitiesManagement() {
                   pagination={{
                     pageSize: 10,
                     showSizeChanger: true,
-                    showTotal: (total) => `Total: ${total} types`,
+                    showTotal: (total) => t('activities.totalTypes', { count: total }),
                   }}
                 />
               </div>
@@ -518,7 +526,7 @@ export function ActivitiesManagement() {
 
       {/* Activity Modal */}
       <Modal
-        title={editingActivity ? "Modifier l'activité" : 'Nouvelle activité'}
+        title={editingActivity ? t('activities.edit') : t('activities.new')}
         open={isActivityModalOpen}
         onCancel={handleCloseActivityModal}
         footer={null}
@@ -530,40 +538,44 @@ export function ActivitiesManagement() {
           onFinish={handleSubmitActivity}
           autoComplete="off"
         >
+          <Form.Item label={t('activities.fields.photo')} name="image_url">
+            <ImageUpload />
+          </Form.Item>
+
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label="Nom"
+                label={t('activities.fields.name')}
                 name="libelle"
-                rules={[{ required: true, message: 'Veuillez saisir le nom' }]}
+                rules={[{ required: true, message: t('activities.rules.name') }]}
               >
-                <Input placeholder="Catéchisme" />
+                <Input placeholder={t('activities.placeholders.name')} />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Date de l'activité" name="date_activite">
+              <Form.Item label={t('activities.fields.date')} name="date_activite">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
           </Row>
 
-          <Form.Item label="Description" name="description">
-            <TextArea rows={3} placeholder="Description de l'activité..." />
+          <Form.Item label={t('activities.fields.description')} name="description">
+            <TextArea rows={3} placeholder={t('activities.placeholders.description')} />
           </Form.Item>
 
           <Row gutter={16}>
             <Col span={8}>
-              <Form.Item label="Fréquence" name="frequence">
-                <Select placeholder="Sélectionner" options={FREQUENCIES} />
+              <Form.Item label={t('activities.fields.frequency')} name="frequence">
+                <Select placeholder={t('activities.placeholders.select')} options={FREQUENCIES} />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item label="Date début" name="date_debut">
+              <Form.Item label={t('activities.fields.start')} name="date_debut">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item label="Date fin" name="date_fin">
+              <Form.Item label={t('activities.fields.end')} name="date_fin">
                 <DatePicker style={{ width: '100%' }} format="YYYY-MM-DD" />
               </Form.Item>
             </Col>
@@ -571,13 +583,13 @@ export function ActivitiesManagement() {
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Statut" name="statut" initialValue={1}>
-                <Select placeholder="Sélectionner" options={STATUS_OPTIONS} />
+              <Form.Item label={t('activities.fields.status')} name="statut" initialValue={1}>
+                <Select placeholder={t('activities.placeholders.select')} options={STATUS_OPTIONS} />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Lieu" name="lieu">
-                <Input placeholder="Salle paroissiale" />
+              <Form.Item label={t('activities.fields.place')} name="lieu">
+                <Input placeholder={t('activities.placeholders.place')} />
               </Form.Item>
             </Col>
           </Row>
@@ -585,12 +597,12 @@ export function ActivitiesManagement() {
           <Row gutter={16}>
             <Col span={12}>
               <Form.Item
-                label="Unité ecclésiale"
+                label={t('activities.fields.unit')}
                 name="code_unite_ecclesiale"
-                rules={[{ required: true, message: "Veuillez sélectionner l'unité" }]}
+                rules={[{ required: true, message: t('activities.rules.unit') }]}
               >
                 <Select
-                  placeholder="Sélectionner"
+                  placeholder={t('activities.placeholders.select')}
                   showSearch
                   options={unitsResponse?.data.map((u) => ({
                     label: u.libelle,
@@ -600,14 +612,14 @@ export function ActivitiesManagement() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Type d'activité" name="code_type_activite">
+              <Form.Item label={t('activities.fields.type')} name="code_type_activite">
                 <Select
-                  placeholder="Sélectionner"
+                  placeholder={t('activities.placeholders.select')}
                   showSearch
                   allowClear
-                  options={activityTypes?.map((t) => ({
-                    label: t.libelle,
-                    value: t.code,
+                  options={activityTypes?.map((type) => ({
+                    label: type.libelle,
+                    value: type.code,
                   }))}
                 />
               </Form.Item>
@@ -616,13 +628,13 @@ export function ActivitiesManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseActivityModal}>Annuler</Button>
+              <Button onClick={handleCloseActivityModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createActivity.isPending || updateActivity.isPending}
               >
-                {editingActivity ? 'Modifier' : 'Créer'}
+                {editingActivity ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>
@@ -631,7 +643,7 @@ export function ActivitiesManagement() {
 
       {/* Activity Type Modal */}
       <Modal
-        title={editingType ? "Modifier le type d'activité" : "Nouveau type d'activité"}
+        title={editingType ? t('activities.editType') : t('activities.newTypeFull')}
         open={isTypeModalOpen}
         onCancel={handleCloseTypeModal}
         footer={null}
@@ -644,26 +656,26 @@ export function ActivitiesManagement() {
           autoComplete="off"
         >
           <Form.Item
-            label="Nom"
+            label={t('activities.fields.name')}
             name="libelle"
-            rules={[{ required: true, message: 'Veuillez saisir le nom' }]}
+            rules={[{ required: true, message: t('activities.rules.name') }]}
           >
-            <Input placeholder="Catéchisme" />
+            <Input placeholder={t('activities.placeholders.name')} />
           </Form.Item>
 
-          <Form.Item label="Description" name="description">
-            <TextArea rows={4} placeholder="Description du type..." />
+          <Form.Item label={t('activities.fields.description')} name="description">
+            <TextArea rows={4} placeholder={t('activities.placeholders.typeDescription')} />
           </Form.Item>
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseTypeModal}>Annuler</Button>
+              <Button onClick={handleCloseTypeModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createType.isPending || updateType.isPending}
               >
-                {editingType ? 'Modifier' : 'Créer'}
+                {editingType ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

@@ -34,10 +34,13 @@ import {
   useDeactivateLanguage,
 } from '../lib/hooks/useLanguages';
 import type { Language } from '../lib/api/languages';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
 
 const { Title, Text } = Typography;
 
 export function LanguagesManagement() {
+  const { t } = useTranslation();
   const { data: languages, isLoading } = useLanguages();
 
   const createLanguage = useCreateLanguage();
@@ -87,35 +90,35 @@ export function LanguagesManagement() {
             is_active: values.is_active,
           },
         });
-        message.success('Langue modifiée avec succès');
+        message.success(t('languages.updated'));
       } else {
         await createLanguage.mutateAsync(values);
-        message.success('Langue créée avec succès');
+        message.success(t('languages.created'));
       }
       handleCloseModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDelete = (language: Language) => {
     if (language.is_default) {
-      message.error('Impossible de supprimer la langue par défaut');
+      message.error(t('languages.cannotDeleteDefault'));
       return;
     }
 
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${language.name}" (${language.code}) ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('languages.deleteConfirm', { name: language.name, code: language.code }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteLanguage.mutateAsync(language.code);
-          message.success('Langue supprimée avec succès');
+          message.success(t('languages.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer cette langue');
+          message.error(error.response?.data?.message || t('languages.deleteError'));
         }
       },
     });
@@ -123,34 +126,34 @@ export function LanguagesManagement() {
 
   const handleSetDefault = async (language: Language) => {
     if (!language.is_active) {
-      message.error('Impossible de définir une langue inactive comme langue par défaut');
+      message.error(t('languages.cannotDefaultInactive'));
       return;
     }
 
     try {
       await setDefaultLanguage.mutateAsync(language.code);
-      message.success(`${language.name} est maintenant la langue par défaut`);
+      message.success(t('languages.nowDefault', { name: language.name }));
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleToggleActive = async (language: Language) => {
     if (language.is_default && language.is_active) {
-      message.error('Impossible de désactiver la langue par défaut');
+      message.error(t('languages.cannotDeactivateDefault'));
       return;
     }
 
     try {
       if (language.is_active) {
         await deactivateLanguage.mutateAsync(language.code);
-        message.success(`${language.name} a été désactivée`);
+        message.success(t('languages.deactivated', { name: language.name }));
       } else {
         await activateLanguage.mutateAsync(language.code);
-        message.success(`${language.name} a été activée`);
+        message.success(t('languages.activated', { name: language.name }));
       }
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
@@ -158,7 +161,7 @@ export function LanguagesManagement() {
     const items: MenuProps['items'] = [
       {
         key: 'edit',
-        label: 'Modifier',
+        label: t('common.edit'),
         icon: <EditOutlined />,
         onClick: () => handleOpenModal(language),
       },
@@ -167,7 +170,7 @@ export function LanguagesManagement() {
     if (!language.is_default) {
       items.push({
         key: 'set-default',
-        label: 'Définir par défaut',
+        label: t('languages.setDefault'),
         icon: <StarOutlined />,
         onClick: () => handleSetDefault(language),
         disabled: !language.is_active,
@@ -176,7 +179,7 @@ export function LanguagesManagement() {
 
     items.push({
       key: 'toggle-active',
-      label: language.is_active ? 'Désactiver' : 'Activer',
+      label: language.is_active ? t('languages.deactivate') : t('languages.activate'),
       icon: language.is_active ? <CloseCircleOutlined /> : <CheckCircleOutlined />,
       onClick: () => handleToggleActive(language),
       disabled: language.is_default && language.is_active,
@@ -188,7 +191,7 @@ export function LanguagesManagement() {
       });
       items.push({
         key: 'delete',
-        label: 'Supprimer',
+        label: t('common.delete'),
         icon: <DeleteOutlined />,
         danger: true,
         onClick: () => handleDelete(language),
@@ -200,7 +203,7 @@ export function LanguagesManagement() {
 
   const columns: ColumnsType<Language> = [
     {
-      title: 'Code',
+      title: t('languages.cols.code'),
       dataIndex: 'code',
       key: 'code',
       render: (code: string) => (
@@ -210,49 +213,49 @@ export function LanguagesManagement() {
       ),
     },
     {
-      title: 'Nom',
+      title: t('languages.cols.name'),
       dataIndex: 'name',
       key: 'name',
       render: (name: string) => <Text strong>{name}</Text>,
     },
     {
-      title: 'Par défaut',
+      title: t('languages.cols.default'),
       dataIndex: 'is_default',
       key: 'is_default',
       align: 'center',
       render: (isDefault: boolean) =>
         isDefault ? (
           <Tag color="gold" icon={<StarOutlined />}>
-            Par défaut
+            {t('languages.defaultTag')}
           </Tag>
         ) : (
           '-'
         ),
     },
     {
-      title: 'Statut',
+      title: t('languages.cols.status'),
       dataIndex: 'is_active',
       key: 'is_active',
       align: 'center',
       render: (isActive: boolean) =>
         isActive ? (
           <Tag color="success" icon={<CheckCircleOutlined />}>
-            Active
+            {t('languages.active')}
           </Tag>
         ) : (
           <Tag color="default" icon={<CloseCircleOutlined />}>
-            Inactive
+            {t('languages.inactive')}
           </Tag>
         ),
     },
     {
-      title: 'Date de création',
+      title: t('languages.cols.createdAt'),
       dataIndex: 'created_at',
       key: 'created_at',
-      render: (date: string) => new Date(date).toLocaleDateString('fr-FR'),
+      render: (date: string) => new Date(date).toLocaleDateString(currentLocale()),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -269,14 +272,14 @@ export function LanguagesManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Langues
+            {t('languages.title')}
           </Title>
           <Text type="secondary">
-            Gérez les langues disponibles pour l'internationalisation de l'application
+            {t('languages.subtitle')}
           </Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-          Nouvelle langue
+          {t('languages.new')}
         </Button>
       </div>
 
@@ -291,7 +294,7 @@ export function LanguagesManagement() {
 
       {/* Create/Edit Modal */}
       <Modal
-        title={editingLanguage ? 'Modifier la langue' : 'Nouvelle langue'}
+        title={editingLanguage ? t('languages.edit') : t('languages.new')}
         open={isModalOpen}
         onCancel={handleCloseModal}
         footer={null}
@@ -299,50 +302,50 @@ export function LanguagesManagement() {
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit} autoComplete="off">
           <Form.Item
-            label="Code ISO 639-1"
+            label={t('languages.fields.code')}
             name="code"
             rules={[
-              { required: true, message: 'Veuillez entrer le code de la langue' },
-              { min: 2, max: 5, message: 'Le code doit contenir entre 2 et 5 caractères' },
-              { pattern: /^[a-z]{2}(-[A-Z]{2})?$/, message: 'Format invalide (ex: en, fr, pt-BR)' },
+              { required: true, message: t('languages.rules.code') },
+              { min: 2, max: 5, message: t('languages.rules.codeLength') },
+              { pattern: /^[a-z]{2}(-[A-Z]{2})?$/, message: t('languages.rules.codeFormat') },
             ]}
-            tooltip="Codes ISO 639-1 (2 lettres) ou codes étendus pour variantes régionales (ex: en-US, pt-BR)"
+            tooltip={t('languages.tooltips.code')}
           >
             <Input
-              placeholder="en, fr, es"
+              placeholder={t('languages.placeholders.code')}
               disabled={!!editingLanguage}
               style={{ textTransform: 'lowercase' }}
             />
           </Form.Item>
 
           <Form.Item
-            label="Nom"
+            label={t('languages.fields.name')}
             name="name"
-            rules={[{ required: true, message: 'Veuillez entrer le nom de la langue' }]}
-            tooltip="Utilisez le nom natif de la langue (ex: Français, Español, Deutsch)"
+            rules={[{ required: true, message: t('languages.rules.name') }]}
+            tooltip={t('languages.tooltips.name')}
           >
-            <Input placeholder="Français" />
+            <Input placeholder={t('languages.placeholders.name')} />
           </Form.Item>
 
           {!editingLanguage && (
             <Form.Item name="is_default" valuePropName="checked">
-              <Checkbox>Définir comme langue par défaut</Checkbox>
+              <Checkbox>{t('languages.fields.isDefault')}</Checkbox>
             </Form.Item>
           )}
 
           <Form.Item name="is_active" valuePropName="checked">
-            <Checkbox>Langue active</Checkbox>
+            <Checkbox>{t('languages.fields.isActive')}</Checkbox>
           </Form.Item>
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseModal}>Annuler</Button>
+              <Button onClick={handleCloseModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createLanguage.isPending || updateLanguage.isPending}
               >
-                {editingLanguage ? 'Modifier' : 'Créer'}
+                {editingLanguage ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

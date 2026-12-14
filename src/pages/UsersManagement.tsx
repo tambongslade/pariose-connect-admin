@@ -9,11 +9,14 @@ import {
   useDeleteUser,
 } from '../lib/hooks/useUsers';
 import { useRoles } from '../lib/hooks/useRoles';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
 
 const { Title, Text } = Typography;
 
 interface UserFormData {
   username: string;
+  email: string;
   password: string;
   noms: string;
   prenoms: string;
@@ -25,6 +28,7 @@ interface UserFormData {
 interface User {
   code: number;
   username: string;
+  email?: string;
   noms?: string;
   prenoms?: string;
   contact_1?: string;
@@ -34,6 +38,7 @@ interface User {
 }
 
 export function UsersManagement() {
+  const { t } = useTranslation();
   const { data: users, isLoading } = useUsers();
   const { data: roles } = useRoles();
   const createUser = useCreateUser();
@@ -45,9 +50,11 @@ export function UsersManagement() {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [form] = Form.useForm();
 
-  const filteredUsers = users?.filter(
+  // The API returns users with string dates; the shared `User` type uses Date.
+  const filteredUsers = (users as unknown as User[] | undefined)?.filter(
     (user: User) =>
       user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (user.email || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.noms?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.prenoms?.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -57,6 +64,7 @@ export function UsersManagement() {
       setEditingUser(user);
       form.setFieldsValue({
         username: user.username,
+        email: user.email || '',
         noms: user.noms || '',
         prenoms: user.prenoms || '',
         contact_1: user.contact_1 || '',
@@ -81,6 +89,7 @@ export function UsersManagement() {
       // Prepare the data with roleIds
       const userData = {
         username: values.username,
+        email: values.email || undefined,
         password: values.password || undefined,
         noms: values.noms,
         prenoms: values.prenoms,
@@ -95,34 +104,34 @@ export function UsersManagement() {
           id: editingUser.code,
           data: userData,
         });
-        message.success('Utilisateur modifié avec succès');
+        message.success(t('users.updated'));
       } else {
         // Create new user
-        await createUser.mutateAsync(userData);
-        message.success('Utilisateur créé avec succès');
+        await createUser.mutateAsync({ ...userData, password: values.password });
+        message.success(t('users.created'));
       }
       handleCloseModal();
     } catch (error: any) {
       message.error(
-        error.response?.data?.message || 'Une erreur est survenue'
+        error.response?.data?.message || t('common.error')
       );
     }
   };
 
   const handleDelete = (user: User) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer l'utilisateur "${user.username}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('users.deleteConfirm', { name: user.username }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteUser.mutateAsync(user.code);
-          message.success('Utilisateur supprimé avec succès');
+          message.success(t('users.deleted'));
         } catch (error: any) {
           message.error(
-            error.response?.data?.message || 'Impossible de supprimer cet utilisateur'
+            error.response?.data?.message || t('users.deleteError')
           );
         }
       },
@@ -131,7 +140,7 @@ export function UsersManagement() {
 
   const columns: ColumnsType<User> = [
     {
-      title: 'Utilisateur',
+      title: t('users.cols.user'),
       dataIndex: 'username',
       key: 'username',
       render: (username: string) => (
@@ -142,18 +151,24 @@ export function UsersManagement() {
       ),
     },
     {
-      title: 'Nom complet',
+      title: t('users.cols.fullName'),
       key: 'fullname',
       render: (_, record) => `${record.prenoms || ''} ${record.noms || ''}`.trim() || '-',
     },
     {
-      title: 'Contact',
+      title: t('users.cols.email'),
+      dataIndex: 'email',
+      key: 'email',
+      render: (email: string) => email || '-',
+    },
+    {
+      title: t('users.cols.contact'),
       dataIndex: 'contact_1',
       key: 'contact_1',
       render: (contact: string) => contact || '-',
     },
     {
-      title: 'Rôles',
+      title: t('users.cols.roles'),
       dataIndex: 'roles',
       key: 'roles',
       render: (roles: Array<{ code: number; libelle: string }>) => (
@@ -165,19 +180,19 @@ export function UsersManagement() {
               </Tag>
             ))
           ) : (
-            <Text type="secondary">Aucun rôle</Text>
+            <Text type="secondary">{t('users.noRole')}</Text>
           )}
         </>
       ),
     },
     {
-      title: 'Date création',
+      title: t('users.cols.createdAt'),
       dataIndex: 'date_creation',
       key: 'date_creation',
-      render: (date: string) => new Date(date).toLocaleDateString('fr-FR'),
+      render: (date: string) => new Date(date).toLocaleDateString(currentLocale()),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -204,19 +219,19 @@ export function UsersManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Gestion des utilisateurs
+            {t('users.title')}
           </Title>
-          <Text type="secondary">Gérez les utilisateurs du système</Text>
+          <Text type="secondary">{t('users.subtitle')}</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-          Nouvel utilisateur
+          {t('users.new')}
         </Button>
       </div>
 
       {/* Search */}
       <Input
         size="large"
-        placeholder="Rechercher par nom ou nom d'utilisateur..."
+        placeholder={t('users.searchPlaceholder')}
         prefix={<SearchOutlined />}
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
@@ -232,13 +247,13 @@ export function UsersManagement() {
         pagination={{
           pageSize: 10,
           showSizeChanger: true,
-          showTotal: (total) => `Total: ${total} utilisateurs`,
+          showTotal: (total) => t('users.total', { count: total }),
         }}
       />
 
       {/* Create/Edit Modal */}
       <Modal
-        title={editingUser ? "Modifier l'utilisateur" : 'Nouvel utilisateur'}
+        title={editingUser ? t('users.edit') : t('users.new')}
         open={isModalOpen}
         onCancel={handleCloseModal}
         footer={null}
@@ -252,50 +267,58 @@ export function UsersManagement() {
         >
           <div className="grid grid-cols-2 gap-4">
             <Form.Item
-              label="Nom d'utilisateur"
+              label={t('users.fields.username')}
               name="username"
-              rules={[{ required: true, message: "Veuillez saisir le nom d'utilisateur" }]}
+              rules={[{ required: true, message: t('users.rules.username') }]}
             >
               <Input />
             </Form.Item>
 
             <Form.Item
-              label={editingUser ? 'Nouveau mot de passe' : 'Mot de passe'}
+              label={editingUser ? t('users.fields.newPassword') : t('users.fields.password')}
               name="password"
               rules={
                 editingUser
                   ? []
-                  : [{ required: true, message: 'Veuillez saisir le mot de passe' }]
+                  : [{ required: true, message: t('users.rules.password') }]
               }
             >
               <Input.Password />
             </Form.Item>
 
-            <Form.Item label="Nom" name="noms">
+            <Form.Item
+              label={t('users.fields.email')}
+              name="email"
+              rules={[{ type: 'email', message: t('users.rules.email') }]}
+            >
+              <Input placeholder={t('users.emailPlaceholder')} />
+            </Form.Item>
+
+            <Form.Item label={t('users.fields.lastName')} name="noms">
               <Input />
             </Form.Item>
 
-            <Form.Item label="Prénom" name="prenoms">
+            <Form.Item label={t('users.fields.firstName')} name="prenoms">
               <Input />
             </Form.Item>
 
-            <Form.Item label="Contact" name="contact_1">
+            <Form.Item label={t('users.fields.contact')} name="contact_1">
               <Input placeholder="+237..." />
             </Form.Item>
 
-            <Form.Item label="Adresse" name="addresse">
+            <Form.Item label={t('users.fields.address')} name="addresse">
               <Input />
             </Form.Item>
           </div>
 
           <Form.Item
-            label="Rôles"
+            label={t('users.fields.roles')}
             name="roles"
-            rules={[{ required: true, message: 'Veuillez sélectionner au moins un rôle' }]}
+            rules={[{ required: true, message: t('users.rules.roles') }]}
           >
             <Select
               mode="multiple"
-              placeholder="Sélectionner les rôles"
+              placeholder={t('users.rolesPlaceholder')}
               options={roles?.map((role) => ({
                 label: role.libelle,
                 value: role.code,
@@ -306,13 +329,13 @@ export function UsersManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseModal}>Annuler</Button>
+              <Button onClick={handleCloseModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createUser.isPending || updateUser.isPending}
               >
-                {editingUser ? 'Modifier' : 'Créer'}
+                {editingUser ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

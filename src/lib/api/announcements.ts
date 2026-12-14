@@ -3,6 +3,8 @@ import { apiClient } from './client';
 export interface Announcement {
   code: number;
   libelle: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   contenu?: string;
   code_type?: number;
   code_unite_ecclesiale?: number;
@@ -38,6 +40,8 @@ export interface AnnouncementType {
 
 export interface CreateAnnouncementDto {
   libelle: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   contenu?: string;
   code_type?: number;
   code_unite_ecclesiale?: number;
@@ -47,6 +51,8 @@ export interface CreateAnnouncementDto {
 
 export interface UpdateAnnouncementDto {
   libelle?: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   contenu?: string;
   code_type?: number;
   code_unite_ecclesiale?: number;

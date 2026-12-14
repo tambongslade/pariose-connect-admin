@@ -36,17 +36,21 @@ import {
 import { useEcclesiasticalUnits } from '../lib/hooks/useEcclesiasticalUnits';
 import type { Confession } from '../lib/api/confessions';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
 
 const { Title, Text } = Typography;
 
-const FREQUENCIES = [
-  { value: 'daily', label: 'Quotidienne', color: 'blue' },
-  { value: 'weekly', label: 'Hebdomadaire', color: 'green' },
-  { value: 'monthly', label: 'Mensuelle', color: 'orange' },
-  { value: 'on_demand', label: 'Sur rendez-vous', color: 'purple' },
+const FREQUENCY_VALUES = [
+  { value: 'daily', color: 'blue' },
+  { value: 'weekly', color: 'green' },
+  { value: 'monthly', color: 'orange' },
+  { value: 'on_demand', color: 'purple' },
 ];
 
 export function ConfessionsManagement() {
+  const { t } = useTranslation();
+  const FREQUENCIES = FREQUENCY_VALUES.map((f) => ({ ...f, label: t(`confessions.frequencies.${f.value}`) }));
   const [searchTerm, setSearchTerm] = useState('');
   const [unitFilter, setUnitFilter] = useState<number | undefined>();
   const [frequencyFilter, setFrequencyFilter] = useState<string | undefined>();
@@ -74,7 +78,7 @@ export function ConfessionsManagement() {
 
   const getFrequencyTag = (granularite?: string) => {
     const freq = FREQUENCIES.find((f) => f.value === granularite);
-    return freq || { label: 'Non défini', color: 'default' };
+    return freq || { label: t('common.notSet'), color: 'default' };
   };
 
   const handleOpenModal = (confession?: Confession) => {
@@ -113,30 +117,30 @@ export function ConfessionsManagement() {
           id: editingConfession.code,
           data: confessionData,
         });
-        message.success('Horaire de confession modifié avec succès');
+        message.success(t('confessions.updated'));
       } else {
         await createConfession.mutateAsync(confessionData);
-        message.success('Horaire de confession créé avec succès');
+        message.success(t('confessions.created'));
       }
       handleCloseModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDelete = (confession: Confession) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer cet horaire de confession ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('confessions.deleteConfirm'),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteConfession.mutateAsync(confession.code);
-          message.success('Horaire supprimé avec succès');
+          message.success(t('confessions.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer cet horaire');
+          message.error(error.response?.data?.message || t('confessions.deleteError'));
         }
       },
     });
@@ -144,7 +148,7 @@ export function ConfessionsManagement() {
 
   const columns: ColumnsType<Confession> = [
     {
-      title: 'Lieu',
+      title: t('confessions.cols.place'),
       dataIndex: 'lieu',
       key: 'lieu',
       render: (lieu: string) => lieu ? (
@@ -155,7 +159,7 @@ export function ConfessionsManagement() {
       ) : '-',
     },
     {
-      title: 'Horaire début',
+      title: t('confessions.cols.start'),
       dataIndex: 'horaire_debut',
       key: 'horaire_debut',
       render: (horaire: string) => horaire ? (
@@ -166,7 +170,7 @@ export function ConfessionsManagement() {
       ) : '-',
     },
     {
-      title: 'Horaire fin',
+      title: t('confessions.cols.end'),
       dataIndex: 'horaire_fin',
       key: 'horaire_fin',
       render: (horaire: string) => horaire ? (
@@ -177,7 +181,7 @@ export function ConfessionsManagement() {
       ) : '-',
     },
     {
-      title: 'Fréquence',
+      title: t('confessions.cols.frequency'),
       dataIndex: 'granularite',
       key: 'granularite',
       render: (granularite: string) => {
@@ -186,18 +190,18 @@ export function ConfessionsManagement() {
       },
     },
     {
-      title: 'Unité ecclésiale',
+      title: t('confessions.cols.unit'),
       key: 'unit',
       render: (_, record) => record.ecclesiasticalUnit?.libelle || '-',
     },
     {
-      title: 'Date création',
+      title: t('confessions.cols.createdAt'),
       dataIndex: 'date_creation',
       key: 'date_creation',
-      render: (date: string) => new Date(date).toLocaleDateString('fr-FR'),
+      render: (date: string) => new Date(date).toLocaleDateString(currentLocale()),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -224,12 +228,12 @@ export function ConfessionsManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Horaires de confession
+            {t('confessions.title')}
           </Title>
-          <Text type="secondary">Gérez les horaires de réconciliation</Text>
+          <Text type="secondary">{t('confessions.subtitle')}</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-          Nouvel horaire
+          {t('confessions.new')}
         </Button>
       </div>
 
@@ -239,7 +243,7 @@ export function ConfessionsManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Total des horaires"
+                title={t('confessions.stats.total')}
                 value={stats.total}
                 prefix={<CalendarOutlined />}
               />
@@ -248,27 +252,27 @@ export function ConfessionsManagement() {
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Quotidiennes"
+                title={t('confessions.stats.daily')}
                 value={stats.byFrequency?.daily || 0}
-                valueStyle={{ color: '#1677ff' }}
+                styles={{ content: { color: '#1677ff' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Hebdomadaires"
+                title={t('confessions.stats.weekly')}
                 value={stats.byFrequency?.weekly || 0}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{ content: { color: '#3f8600' } }}
               />
             </Card>
           </Col>
           <Col xs={24} sm={6}>
             <Card>
               <Statistic
-                title="Sur rendez-vous"
+                title={t('confessions.stats.onDemand')}
                 value={stats.byFrequency?.on_demand || 0}
-                valueStyle={{ color: '#722ed1' }}
+                styles={{ content: { color: '#722ed1' } }}
               />
             </Card>
           </Col>
@@ -278,14 +282,14 @@ export function ConfessionsManagement() {
       {/* Filters */}
       <Space>
         <Input
-          placeholder="Rechercher un lieu..."
+          placeholder={t('confessions.searchPlaceholder')}
           prefix={<SearchOutlined />}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{ width: 250 }}
         />
         <Select
-          placeholder="Fréquence"
+          placeholder={t('confessions.filters.frequency')}
           style={{ width: 180 }}
           allowClear
           value={frequencyFilter}
@@ -293,7 +297,7 @@ export function ConfessionsManagement() {
           options={FREQUENCIES.map((f) => ({ label: f.label, value: f.value }))}
         />
         <Select
-          placeholder="Unité ecclésiale"
+          placeholder={t('confessions.filters.unit')}
           style={{ width: 200 }}
           allowClear
           showSearch
@@ -317,7 +321,7 @@ export function ConfessionsManagement() {
           pageSize,
           total: confessionsResponse?.meta.total,
           showSizeChanger: true,
-          showTotal: (total) => `Total: ${total} horaires`,
+          showTotal: (total) => t('confessions.total', { count: total }),
           onChange: (newPage, newPageSize) => {
             setPage(newPage);
             setPageSize(newPageSize);
@@ -327,7 +331,7 @@ export function ConfessionsManagement() {
 
       {/* Create/Edit Modal */}
       <Modal
-        title={editingConfession ? 'Modifier l\'horaire' : 'Nouvel horaire de confession'}
+        title={editingConfession ? t('confessions.edit') : t('confessions.newFull')}
         open={isModalOpen}
         onCancel={handleCloseModal}
         footer={null}
@@ -339,18 +343,18 @@ export function ConfessionsManagement() {
           onFinish={handleSubmit}
           autoComplete="off"
         >
-          <Form.Item label="Lieu" name="lieu">
-            <Input placeholder="Confessionnal principal" />
+          <Form.Item label={t('confessions.fields.place')} name="lieu">
+            <Input placeholder={t('confessions.placeholders.place')} />
           </Form.Item>
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Horaire début" name="horaire_debut">
+              <Form.Item label={t('confessions.fields.start')} name="horaire_debut">
                 <TimePicker style={{ width: '100%' }} format="HH:mm" />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Horaire fin" name="horaire_fin">
+              <Form.Item label={t('confessions.fields.end')} name="horaire_fin">
                 <TimePicker style={{ width: '100%' }} format="HH:mm" />
               </Form.Item>
             </Col>
@@ -358,17 +362,17 @@ export function ConfessionsManagement() {
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item label="Fréquence" name="granularite">
+              <Form.Item label={t('confessions.fields.frequency')} name="granularite">
                 <Select
-                  placeholder="Sélectionner la fréquence"
+                  placeholder={t('confessions.placeholders.frequency')}
                   options={FREQUENCIES.map((f) => ({ label: f.label, value: f.value }))}
                 />
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item label="Unité ecclésiale" name="code_unite_ecclesiale">
+              <Form.Item label={t('confessions.fields.unit')} name="code_unite_ecclesiale">
                 <Select
-                  placeholder="Sélectionner l'unité"
+                  placeholder={t('confessions.placeholders.unit')}
                   showSearch
                   allowClear
                   options={unitsResponse?.data.map((u) => ({
@@ -382,13 +386,13 @@ export function ConfessionsManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseModal}>Annuler</Button>
+              <Button onClick={handleCloseModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createConfession.isPending || updateConfession.isPending}
               >
-                {editingConfession ? 'Modifier' : 'Créer'}
+                {editingConfession ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

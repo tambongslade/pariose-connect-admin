@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Card, Button, Modal, Form, Input, Typography, Space, Row, Col, message } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, SafetyOutlined } from '@ant-design/icons';
 import { useRoles, useCreateRole, useUpdateRole, useDeleteRole } from '../lib/hooks/useRoles';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
 
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
@@ -20,6 +22,7 @@ interface Role {
 }
 
 export function RolesManagement() {
+  const { t } = useTranslation();
   const { data: roles, isLoading } = useRoles();
   const createRole = useCreateRole();
   const updateRole = useUpdateRole();
@@ -56,30 +59,30 @@ export function RolesManagement() {
           id: editingRole.code,
           data: values,
         });
-        message.success('Rôle modifié avec succès');
+        message.success(t('roles.updated'));
       } else {
         await createRole.mutateAsync(values);
-        message.success('Rôle créé avec succès');
+        message.success(t('roles.created'));
       }
       handleCloseModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDelete = (role: Role) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer le rôle "${role.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('roles.deleteConfirm', { name: role.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteRole.mutateAsync(role.code);
-          message.success('Rôle supprimé avec succès');
+          message.success(t('roles.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer ce rôle');
+          message.error(error.response?.data?.message || t('roles.deleteError'));
         }
       },
     });
@@ -88,7 +91,7 @@ export function RolesManagement() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Text type="secondary">Chargement...</Text>
+        <Text type="secondary">{t('common.loading')}</Text>
       </div>
     );
   }
@@ -99,12 +102,12 @@ export function RolesManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Gestion des rôles
+            {t('roles.title')}
           </Title>
-          <Text type="secondary">Gérez les rôles et permissions du système</Text>
+          <Text type="secondary">{t('roles.subtitle')}</Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-          Nouveau rôle
+          {t('roles.new')}
         </Button>
       </div>
 
@@ -120,7 +123,7 @@ export function RolesManagement() {
                   icon={<EditOutlined />}
                   onClick={() => handleOpenModal(role)}
                 >
-                  Modifier
+                  {t('common.edit')}
                 </Button>,
                 <Button
                   type="text"
@@ -128,7 +131,7 @@ export function RolesManagement() {
                   icon={<DeleteOutlined />}
                   onClick={() => handleDelete(role)}
                 >
-                  Supprimer
+                  {t('common.delete')}
                 </Button>,
               ]}
             >
@@ -151,7 +154,7 @@ export function RolesManagement() {
                 title={<Text strong>{role.libelle}</Text>}
                 description={
                   <Text type="secondary" style={{ fontSize: 12 }}>
-                    {role.permissions?.length || 0} permissions
+                    {t('roles.permissions', { count: role.permissions?.length || 0 })}
                   </Text>
                 }
               />
@@ -164,7 +167,7 @@ export function RolesManagement() {
                 </Paragraph>
               )}
               <Text type="secondary" style={{ fontSize: 12 }}>
-                Créé le {new Date(role.date_creation).toLocaleDateString('fr-FR')}
+                {t('roles.createdOn', { date: new Date(role.date_creation).toLocaleDateString(currentLocale()) })}
               </Text>
             </Card>
           </Col>
@@ -174,14 +177,14 @@ export function RolesManagement() {
       {roles?.length === 0 && (
         <Card>
           <div className="text-center py-12">
-            <Text type="secondary">Aucun rôle trouvé</Text>
+            <Text type="secondary">{t('roles.empty')}</Text>
           </div>
         </Card>
       )}
 
       {/* Create/Edit Modal */}
       <Modal
-        title={editingRole ? 'Modifier le rôle' : 'Nouveau rôle'}
+        title={editingRole ? t('roles.edit') : t('roles.new')}
         open={isModalOpen}
         onCancel={handleCloseModal}
         footer={null}
@@ -194,26 +197,26 @@ export function RolesManagement() {
           autoComplete="off"
         >
           <Form.Item
-            label="Nom du rôle"
+            label={t('roles.name')}
             name="libelle"
-            rules={[{ required: true, message: 'Veuillez saisir le nom du rôle' }]}
+            rules={[{ required: true, message: t('roles.nameRule') }]}
           >
             <Input placeholder="PARISH_ADMIN" />
           </Form.Item>
 
-          <Form.Item label="Description" name="description">
-            <TextArea rows={4} placeholder="Description du rôle..." />
+          <Form.Item label={t('common.description')} name="description">
+            <TextArea rows={4} placeholder={t('roles.descriptionPlaceholder')} />
           </Form.Item>
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseModal}>Annuler</Button>
+              <Button onClick={handleCloseModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createRole.isPending || updateRole.isPending}
               >
-                {editingRole ? 'Modifier' : 'Créer'}
+                {editingRole ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

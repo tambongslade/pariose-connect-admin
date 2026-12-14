@@ -1,5 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { ConfigProvider } from 'antd';
+import frFR from 'antd/locale/fr_FR';
+import enUS from 'antd/locale/en_US';
+import { useTranslation } from 'react-i18next';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { queryClient } from './lib/queryClient';
 import { DashboardLayout } from './layouts/DashboardLayout';
@@ -15,12 +20,50 @@ import { ConfessionsManagement } from './pages/ConfessionsManagement';
 import { HolyPlacesManagement } from './pages/HolyPlacesManagement';
 import { SacredObjectsManagement } from './pages/SacredObjectsManagement';
 import { LanguagesManagement } from './pages/LanguagesManagement';
+import { ReadingsManagement } from './pages/ReadingsManagement';
+import { SubscriptionsManagement } from './pages/SubscriptionsManagement';
+import { QrCodes } from './pages/QrCodes';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthChecker } from './components/AuthChecker';
+
+const THEME = { token: { colorPrimary: '#4f46e5' } };
+
+function ComingSoon({ nameKey }: { nameKey: string }) {
+  const { t } = useTranslation();
+  return <div className="text-2xl font-bold">{t('common.comingSoon', { name: t(nameKey) })}</div>;
+}
+
+/** Keeps Ant Design's locale in sync with the UI language and refetches localized data on switch. */
+function LocalizedConfig({ children }: { children: React.ReactNode }) {
+  const { i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage === 'en' ? 'en' : 'fr';
+  const previous = useRef(lang);
+  const locale = lang === 'en' ? enUS : frFR;
+  useEffect(() => {
+    if (previous.current !== lang) {
+      previous.current = lang;
+      queryClient.invalidateQueries();
+    }
+    // Static message/Modal.confirm render outside the tree: give them the same locale & theme.
+    ConfigProvider.config({
+      holderRender: (node) => (
+        <ConfigProvider locale={locale} theme={THEME}>
+          {node}
+        </ConfigProvider>
+      ),
+    });
+  }, [lang, locale]);
+  return (
+    <ConfigProvider locale={locale} theme={THEME}>
+      {children}
+    </ConfigProvider>
+  );
+}
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <LocalizedConfig>
       <BrowserRouter>
         <AuthChecker />
         <Routes>
@@ -136,11 +179,41 @@ function App() {
             }
           />
           <Route
+            path="/readings"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <ReadingsManagement />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/subscriptions"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <SubscriptionsManagement />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/qr-codes"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <QrCodes />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/events"
             element={
               <ProtectedRoute>
                 <DashboardLayout>
-                  <div className="text-2xl font-bold">Page Événements (Bientôt disponible)</div>
+                  <ComingSoon nameKey="nav.events" />
                 </DashboardLayout>
               </ProtectedRoute>
             }
@@ -150,17 +223,7 @@ function App() {
             element={
               <ProtectedRoute>
                 <DashboardLayout>
-                  <div className="text-2xl font-bold">Page Messes (Bientôt disponible)</div>
-                </DashboardLayout>
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/announcements"
-            element={
-              <ProtectedRoute>
-                <DashboardLayout>
-                  <div className="text-2xl font-bold">Page Annonces (Bientôt disponible)</div>
+                  <ComingSoon nameKey="nav.celebrations" />
                 </DashboardLayout>
               </ProtectedRoute>
             }
@@ -170,7 +233,7 @@ function App() {
             element={
               <ProtectedRoute>
                 <DashboardLayout>
-                  <div className="text-2xl font-bold">Page Ministères (Bientôt disponible)</div>
+                  <ComingSoon nameKey="nav.ministries" />
                 </DashboardLayout>
               </ProtectedRoute>
             }
@@ -180,7 +243,7 @@ function App() {
             element={
               <ProtectedRoute>
                 <DashboardLayout>
-                  <div className="text-2xl font-bold">Page Dons (Bientôt disponible)</div>
+                  <ComingSoon nameKey="nav.donations" />
                 </DashboardLayout>
               </ProtectedRoute>
             }
@@ -190,7 +253,7 @@ function App() {
             element={
               <ProtectedRoute>
                 <DashboardLayout>
-                  <div className="text-2xl font-bold">Page Paramètres (Bientôt disponible)</div>
+                  <ComingSoon nameKey="nav.settings" />
                 </DashboardLayout>
               </ProtectedRoute>
             }
@@ -199,6 +262,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
+      </LocalizedConfig>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   );

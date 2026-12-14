@@ -24,6 +24,11 @@ export interface MassIntention {
   code_celebration_eucharistique: number;
   montant_verse?: string;
   date_versement?: string;
+  nom_demandeur?: string;
+  contact_demandeur?: string;
+  type_celebration?: 'PROCHAINE' | 'DOMINICALE' | 'NEUVAINE';
+  code_unite_ecclesiale?: number;
+  statut_paiement?: 'NON_PAYE' | 'EN_ATTENTE' | 'PAYE';
   code_createur: number;
   code_modificateur?: number;
   date_creation: string;

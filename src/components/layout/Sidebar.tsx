@@ -1,41 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import {
-  LayoutDashboard,
-  Users,
-  Calendar,
-  Church,
-  Megaphone,
-  Building2,
-  Settings,
-  LogOut,
-  Shield,
-  Heart,
-  MapPin,
-  Sparkles,
-  Languages,
-} from 'lucide-react';
+import { Church, LogOut } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useTranslation } from 'react-i18next';
 import { logout } from '../../lib/auth';
-
-const navigation = [
-  { name: 'Tableau de bord', href: '/', icon: LayoutDashboard },
-  { name: 'Utilisateurs', href: '/users', icon: Users },
-  { name: 'Rôles', href: '/roles', icon: Shield },
-  { name: 'Unités ecclésiales', href: '/ecclesiastical-units', icon: Building2 },
-  { name: 'Activités', href: '/activities', icon: Calendar },
-  { name: 'Messes', href: '/celebrations', icon: Church },
-  { name: 'Confessions', href: '/confessions', icon: Heart },
-  { name: 'Lieux saints', href: '/holy-places', icon: MapPin },
-  { name: 'Objets sacrés', href: '/sacred-objects', icon: Sparkles },
-  { name: 'Annonces', href: '/announcements', icon: Megaphone },
-  { name: 'Langues', href: '/languages', icon: Languages },
-  { name: 'Paramètres', href: '/settings', icon: Settings },
-];
+import { navigation } from './navigation';
 
 export function Sidebar() {
-  const handleLogout = () => {
-    logout();
-  };
+  const { t } = useTranslation();
 
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-white border-r border-gray-200 flex flex-col">
@@ -53,21 +24,20 @@ export function Sidebar() {
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {navigation.map((item) => (
           <NavLink
-            key={item.name}
+            key={item.key}
             to={item.href}
+            end={item.href === '/'}
             className={({ isActive }) =>
               clsx(
                 'flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200',
-                isActive
-                  ? 'bg-indigo-50 text-indigo-600'
-                  : 'text-gray-700 hover:bg-gray-50'
+                isActive ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700 hover:bg-gray-50'
               )
             }
           >
             {({ isActive }) => (
               <>
                 <item.icon className={clsx('w-5 h-5', isActive ? 'text-indigo-600' : 'text-gray-500')} />
-                {item.name}
+                {t(`nav.${item.key}`)}
               </>
             )}
           </NavLink>
@@ -77,11 +47,11 @@ export function Sidebar() {
       {/* Sign Out */}
       <div className="p-4 border-t border-gray-200">
         <button
-          onClick={handleLogout}
+          onClick={() => logout()}
           className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 w-full transition-colors duration-200"
         >
           <LogOut className="w-5 h-5 text-gray-500" />
-          Déconnexion
+          {t('nav.logout')}
         </button>
       </div>
     </aside>

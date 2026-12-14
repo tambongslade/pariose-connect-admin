@@ -34,10 +34,13 @@ import {
 } from '../lib/hooks/useSacredObjects';
 import { useEcclesiasticalUnits } from '../lib/hooks/useEcclesiasticalUnits';
 import type { SacredObject } from '../lib/api/sacredObjects';
+import { useTranslation } from 'react-i18next';
+import { currentLocale } from '../i18n';
 
 const { Title, Text, Paragraph } = Typography;
 
 export function SacredObjectsManagement() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [unitFilter, setUnitFilter] = useState<number | undefined>();
   const [page, setPage] = useState(1);
@@ -90,30 +93,30 @@ export function SacredObjectsManagement() {
           id: editingSacredObject.code,
           data: values,
         });
-        message.success('Objet sacré modifié avec succès');
+        message.success(t('sacredObjects.updated'));
       } else {
         await createSacredObject.mutateAsync(values);
-        message.success('Objet sacré créé avec succès');
+        message.success(t('sacredObjects.created'));
       }
       handleCloseModal();
     } catch (error: any) {
-      message.error(error.response?.data?.message || 'Une erreur est survenue');
+      message.error(error.response?.data?.message || t('common.error'));
     }
   };
 
   const handleDelete = (sacredObject: SacredObject) => {
     Modal.confirm({
-      title: 'Confirmer la suppression',
-      content: `Êtes-vous sûr de vouloir supprimer "${sacredObject.libelle}" ?`,
-      okText: 'Supprimer',
+      title: t('common.confirmDeleteTitle'),
+      content: t('sacredObjects.deleteConfirm', { name: sacredObject.libelle }),
+      okText: t('common.deleteOk'),
       okType: 'danger',
-      cancelText: 'Annuler',
+      cancelText: t('common.cancel'),
       async onOk() {
         try {
           await deleteSacredObject.mutateAsync(sacredObject.code);
-          message.success('Objet sacré supprimé avec succès');
+          message.success(t('sacredObjects.deleted'));
         } catch (error: any) {
-          message.error(error.response?.data?.message || 'Impossible de supprimer cet objet');
+          message.error(error.response?.data?.message || t('sacredObjects.deleteError'));
         }
       },
     });
@@ -121,7 +124,7 @@ export function SacredObjectsManagement() {
 
   const columns: ColumnsType<SacredObject> = [
     {
-      title: 'Photo',
+      title: t('sacredObjects.cols.photo'),
       dataIndex: 'photo',
       key: 'photo',
       width: 80,
@@ -129,7 +132,7 @@ export function SacredObjectsManagement() {
         photo ? (
           <Image
             src={photo}
-            alt="Sacred object"
+            alt={t('sacredObjects.photoAlt')}
             width={50}
             height={50}
             style={{ objectFit: 'cover', borderRadius: 4 }}
@@ -152,13 +155,13 @@ export function SacredObjectsManagement() {
         ),
     },
     {
-      title: 'Nom',
+      title: t('sacredObjects.cols.name'),
       dataIndex: 'libelle',
       key: 'libelle',
       render: (libelle: string) => <Text strong>{libelle}</Text>,
     },
     {
-      title: 'Description',
+      title: t('sacredObjects.cols.description'),
       dataIndex: 'description',
       key: 'description',
       render: (description: string) =>
@@ -176,18 +179,18 @@ export function SacredObjectsManagement() {
         ),
     },
     {
-      title: 'Unité ecclésiale',
+      title: t('sacredObjects.cols.unit'),
       key: 'unit',
       render: (_, record) => record.ecclesiasticalUnit?.libelle || '-',
     },
     {
-      title: 'Date création',
+      title: t('sacredObjects.cols.createdAt'),
       dataIndex: 'date_creation',
       key: 'date_creation',
-      render: (date: string) => new Date(date).toLocaleDateString('fr-FR'),
+      render: (date: string) => new Date(date).toLocaleDateString(currentLocale()),
     },
     {
-      title: 'Actions',
+      title: t('common.actions'),
       key: 'actions',
       align: 'right',
       render: (_, record) => (
@@ -214,14 +217,14 @@ export function SacredObjectsManagement() {
       <div className="flex items-center justify-between">
         <div>
           <Title level={2} style={{ margin: 0 }}>
-            Objets sacrés
+            {t('sacredObjects.title')}
           </Title>
           <Text type="secondary">
-            Gérez l'inventaire des vases liturgiques, vêtements et objets sacrés
+            {t('sacredObjects.subtitle')}
           </Text>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()}>
-          Nouvel objet sacré
+          {t('sacredObjects.new')}
         </Button>
       </div>
 
@@ -231,7 +234,7 @@ export function SacredObjectsManagement() {
           <Col xs={24} sm={12}>
             <Card>
               <Statistic
-                title="Total des objets"
+                title={t('sacredObjects.stats.total')}
                 value={stats.total}
                 prefix={<InboxOutlined />}
               />
@@ -240,10 +243,10 @@ export function SacredObjectsManagement() {
           <Col xs={24} sm={12}>
             <Card>
               <Statistic
-                title="Unités avec inventaire"
+                title={t('sacredObjects.stats.units')}
                 value={Object.keys(stats.byUnit).length}
                 prefix={<InboxOutlined />}
-                valueStyle={{ color: '#3f8600' }}
+                styles={{ content: { color: '#3f8600' } }}
               />
             </Card>
           </Col>
@@ -253,14 +256,14 @@ export function SacredObjectsManagement() {
       {/* Filters */}
       <Space>
         <Input
-          placeholder="Rechercher un objet..."
+          placeholder={t('sacredObjects.searchPlaceholder')}
           prefix={<SearchOutlined />}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           style={{ width: 250 }}
         />
         <Select
-          placeholder="Unité ecclésiale"
+          placeholder={t('sacredObjects.unitFilter')}
           style={{ width: 200 }}
           allowClear
           showSearch
@@ -284,7 +287,7 @@ export function SacredObjectsManagement() {
           pageSize,
           total: sacredObjectsResponse?.meta.total,
           showSizeChanger: true,
-          showTotal: (total) => `Total: ${total} objets`,
+          showTotal: (total) => t('sacredObjects.total', { count: total }),
           onChange: (newPage, newPageSize) => {
             setPage(newPage);
             setPageSize(newPageSize);
@@ -294,7 +297,7 @@ export function SacredObjectsManagement() {
 
       {/* Create/Edit Modal */}
       <Modal
-        title={editingSacredObject ? "Modifier l'objet sacré" : 'Nouvel objet sacré'}
+        title={editingSacredObject ? t('sacredObjects.edit') : t('sacredObjects.new')}
         open={isModalOpen}
         onCancel={handleCloseModal}
         footer={null}
@@ -302,27 +305,27 @@ export function SacredObjectsManagement() {
       >
         <Form form={form} layout="vertical" onFinish={handleSubmit} autoComplete="off">
           <Form.Item
-            label="Nom"
+            label={t('sacredObjects.fields.name')}
             name="libelle"
-            rules={[{ required: true, message: "Veuillez entrer le nom de l'objet" }]}
+            rules={[{ required: true, message: t('sacredObjects.rules.name') }]}
           >
-            <Input placeholder="Ostensoir de Saint Pierre" />
+            <Input placeholder={t('sacredObjects.placeholders.name')} />
           </Form.Item>
 
-          <Form.Item label="Description" name="description">
+          <Form.Item label={t('sacredObjects.fields.description')} name="description">
             <Input.TextArea
               rows={4}
-              placeholder="Un magnifique ostensoir doré utilisé pour l'adoration eucharistique, datant de 1850"
+              placeholder={t('sacredObjects.placeholders.description')}
             />
           </Form.Item>
 
-          <Form.Item label="URL de la photo" name="photo">
+          <Form.Item label={t('sacredObjects.fields.photoUrl')} name="photo">
             <Input placeholder="https://example.com/photos/monstrance.jpg" />
           </Form.Item>
 
-          <Form.Item label="Unité ecclésiale" name="code_unite_ecclesiale">
+          <Form.Item label={t('sacredObjects.fields.unit')} name="code_unite_ecclesiale">
             <Select
-              placeholder="Sélectionner l'unité"
+              placeholder={t('sacredObjects.placeholders.unit')}
               showSearch
               allowClear
               options={unitsResponse?.data.map((u) => ({
@@ -334,13 +337,13 @@ export function SacredObjectsManagement() {
 
           <Form.Item style={{ marginBottom: 0, marginTop: 24 }}>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
-              <Button onClick={handleCloseModal}>Annuler</Button>
+              <Button onClick={handleCloseModal}>{t('common.cancel')}</Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={createSacredObject.isPending || updateSacredObject.isPending}
               >
-                {editingSacredObject ? 'Modifier' : 'Créer'}
+                {editingSacredObject ? t('common.edit') : t('common.create')}
               </Button>
             </Space>
           </Form.Item>

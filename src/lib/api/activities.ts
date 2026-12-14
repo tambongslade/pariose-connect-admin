@@ -3,6 +3,8 @@ import { apiClient } from './client';
 export interface Activity {
   code: number;
   libelle: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   date_activite?: string;
   description?: string;
   frequence?: string;
@@ -44,6 +46,8 @@ export interface ActivityType {
 
 export interface CreateActivityDto {
   libelle: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   date_activite?: string;
   description?: string;
   frequence?: 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly';
@@ -57,6 +61,8 @@ export interface CreateActivityDto {
 
 export interface UpdateActivityDto {
   libelle?: string;
+  /** Photo path from POST /uploads/image; "" removes it. */
+  image_url?: string | null;
   date_activite?: string;
   description?: string;
   frequence?: 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly';
