@@ -14,6 +14,7 @@ import {
   BookOpen,
   CreditCard,
   QrCode,
+  ScrollText,
 } from 'lucide-react';
 
 /** Sidebar entries; `key` is the translation key under `nav.*`. */
@@ -32,6 +33,7 @@ export const navigation = [
   { key: 'subscriptions', href: '/subscriptions', icon: CreditCard },
   { key: 'qrCodes', href: '/qr-codes', icon: QrCode },
   { key: 'languages', href: '/languages', icon: Languages },
+  { key: 'audit', href: '/audit', icon: ScrollText },
   { key: 'settings', href: '/settings', icon: Settings },
 ] as const;
 

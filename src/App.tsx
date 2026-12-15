@@ -23,6 +23,7 @@ import { LanguagesManagement } from './pages/LanguagesManagement';
 import { ReadingsManagement } from './pages/ReadingsManagement';
 import { SubscriptionsManagement } from './pages/SubscriptionsManagement';
 import { QrCodes } from './pages/QrCodes';
+import { AuditLog } from './pages/AuditLog';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthChecker } from './components/AuthChecker';
 
@@ -204,6 +205,16 @@ function App() {
               <ProtectedRoute>
                 <DashboardLayout>
                   <QrCodes />
+                </DashboardLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/audit"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout>
+                  <AuditLog />
                 </DashboardLayout>
               </ProtectedRoute>
             }

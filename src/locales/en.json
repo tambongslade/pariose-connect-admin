@@ -75,7 +75,8 @@
     "events": "Events",
     "ministries": "Ministries",
     "donations": "Donations",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "audit": "Audit log"
   },
   "header": {
     "search": "Search...",
@@ -909,6 +910,55 @@
       "alleluia": "Gospel acclamation",
       "loading": "Loading readings…",
       "loadError": "Unable to load this day's readings."
+    }
+  },
+  "audit": {
+    "title": "Activity log",
+    "subtitle": "Every request received by the server and every data change, with values before and after.",
+    "tabOperations": "Requests",
+    "tabModifications": "Data changes",
+    "date": "Date",
+    "user": "User",
+    "ip": "IP address",
+    "request": "Request",
+    "status": "Result",
+    "duration": "Duration",
+    "changes": "Data changed",
+    "seeChanges_one": "See {{count}} change",
+    "seeChanges_other": "See {{count}} changes",
+    "anonymous": "anonymous",
+    "attempt": "attempt: {{id}}",
+    "table": "Table",
+    "operation": "Operation",
+    "row": "Row",
+    "changedColumns": "Changed columns",
+    "newRow": "new row",
+    "deletedRow": "deleted row",
+    "system": "System",
+    "systemHelp": "Automatic server operation (scheduled job, sync…), no user involved.",
+    "method": "Method",
+    "searchPlaceholder": "URL, identifier or IP",
+    "writesOnly": "Writes only",
+    "requestFilter": "Request {{id}}…",
+    "refresh": "Refresh",
+    "requestId": "Request id",
+    "client": "Client (user agent)",
+    "size": "Response size",
+    "total_one": "{{count}} entry",
+    "total_other": "{{count}} entries",
+    "column": "Column",
+    "before": "Before",
+    "after": "After",
+    "ops": {
+      "INSERT": "Create",
+      "UPDATE": "Update",
+      "DELETE": "Delete"
+    },
+    "statuses": {
+      "2xx": "2xx — success",
+      "3xx": "3xx — redirect",
+      "4xx": "4xx — refused",
+      "5xx": "5xx — server error"
     }
   }
 }

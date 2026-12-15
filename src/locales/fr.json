@@ -75,7 +75,8 @@
     "events": "Événements",
     "ministries": "Ministères",
     "donations": "Dons",
-    "logout": "Déconnexion"
+    "logout": "Déconnexion",
+    "audit": "Journal"
   },
   "header": {
     "search": "Rechercher...",
@@ -909,6 +910,55 @@
       "alleluia": "Acclamation de l'Évangile",
       "loading": "Chargement des lectures…",
       "loadError": "Impossible de charger les lectures de ce jour."
+    }
+  },
+  "audit": {
+    "title": "Journal d'activité",
+    "subtitle": "Toutes les requêtes reçues par le serveur et chaque modification de données, avec les valeurs avant et après.",
+    "tabOperations": "Requêtes",
+    "tabModifications": "Modifications de données",
+    "date": "Date",
+    "user": "Utilisateur",
+    "ip": "Adresse IP",
+    "request": "Requête",
+    "status": "Résultat",
+    "duration": "Durée",
+    "changes": "Données modifiées",
+    "seeChanges_one": "Voir {{count}} modification",
+    "seeChanges_other": "Voir {{count}} modifications",
+    "anonymous": "anonyme",
+    "attempt": "tentative : {{id}}",
+    "table": "Table",
+    "operation": "Opération",
+    "row": "Ligne",
+    "changedColumns": "Colonnes modifiées",
+    "newRow": "nouvelle ligne",
+    "deletedRow": "ligne supprimée",
+    "system": "Système",
+    "systemHelp": "Opération automatique du serveur (tâche planifiée, synchronisation…), sans utilisateur.",
+    "method": "Méthode",
+    "searchPlaceholder": "URL, identifiant ou IP",
+    "writesOnly": "Écritures seulement",
+    "requestFilter": "Requête {{id}}…",
+    "refresh": "Actualiser",
+    "requestId": "Identifiant de requête",
+    "client": "Client (user agent)",
+    "size": "Taille de la réponse",
+    "total_one": "{{count}} entrée",
+    "total_other": "{{count}} entrées",
+    "column": "Colonne",
+    "before": "Avant",
+    "after": "Après",
+    "ops": {
+      "INSERT": "Création",
+      "UPDATE": "Modification",
+      "DELETE": "Suppression"
+    },
+    "statuses": {
+      "2xx": "2xx — réussi",
+      "3xx": "3xx — redirection",
+      "4xx": "4xx — refusé",
+      "5xx": "5xx — erreur serveur"
     }
   }
 }
